@@ -332,7 +332,7 @@
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v1.47.0</div> <!-- Versi Diupdate: Info Kode Gudang di Header Preview & Detail Nota -->
+    <div class="version" id="appVersion">v1.50.0</div> <!-- Versi Diupdate: Tambah kolom kdgudang di Rekap SAS untuk semua jenis transaksi (ISJ & ALL) -->
     <h2>Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut saja.</p>
     
@@ -523,6 +523,7 @@
     let currentFocusNoBukti = -1;
     let editManualIndex = -1; 
     let globalColDivisi = ""; 
+    let globalColGudang = "AC"; 
 
     function toggleAturanKonversi() {
         const box = document.getElementById('aturanKonversiBox');
@@ -545,6 +546,7 @@
             sessionStorage.setItem('sas_globalArbrgData', JSON.stringify(globalArbrgData));
             sessionStorage.setItem('sas_manualItemsList', JSON.stringify(manualItemsList));
             sessionStorage.setItem('sas_globalColDivisi', globalColDivisi);
+            sessionStorage.setItem('sas_globalColGudang', globalColGudang);
             
             const checkedDivs = getCheckedDivisi();
             if (checkedDivs) {
@@ -562,6 +564,7 @@
             const arbrg = sessionStorage.getItem('sas_globalArbrgData');
             const manual = sessionStorage.getItem('sas_manualItemsList');
             const savedCol = sessionStorage.getItem('sas_globalColDivisi');
+            const savedColGudang = sessionStorage.getItem('sas_globalColGudang');
 
             let hasData = false;
             if (raw) { globalRawData = JSON.parse(raw); hasData = true; }
@@ -569,6 +572,7 @@
             if (arbrg) { globalArbrgData = JSON.parse(arbrg); hasData = true; }
             if (manual) { manualItemsList = JSON.parse(manual); hasData = true; }
             if (savedCol !== null) { globalColDivisi = savedCol; }
+            if (savedColGudang !== null) { globalColGudang = savedColGudang; }
 
             if (hasData) {
                 if (globalRawData.length > 0) {
@@ -607,6 +611,7 @@
         sessionStorage.removeItem('sas_globalArbrgData');
         sessionStorage.removeItem('sas_manualItemsList');
         sessionStorage.removeItem('sas_globalColDivisi');
+        sessionStorage.removeItem('sas_globalColGudang');
         sessionStorage.removeItem('sas_checkedDivisions');
 
         globalRawData = [];
@@ -617,6 +622,7 @@
         currentFocusNoBukti = -1;
         editManualIndex = -1;
         globalColDivisi = "";
+        globalColGudang = "AC";
 
         document.getElementById('fileInput').value = "";
         
@@ -887,7 +893,10 @@
                     modalNmCust = row["H"] ? row["H"].toString().trim() : "";
                     modalKdDivisi = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim() : "";
                     modalTgBukti = row["E"] ? row["E"].toString().trim() : "";
-                    modalKdGudang = row["AC"] ? row["AC"].toString().trim() : "";
+                    
+                    if (row[globalColGudang] !== undefined && row[globalColGudang] !== "") {
+                        modalKdGudang = row[globalColGudang].toString().trim();
+                    }
                 }
                 found = true;
                 
@@ -1044,7 +1053,7 @@
         tbody.appendChild(grandTotalTr);
 
         document.getElementById('detailModalNoBukti').innerText = noBuktiInput;
-        document.getElementById('detailModalSubInfo').innerHTML = `<strong>Tanggal:</strong> ${modalTgBukti} &nbsp;|&nbsp; <strong>Gudang:</strong> ${modalKdGudang} &nbsp;|&nbsp; <strong>Customer:</strong> ${modalKdCust} - ${modalNmCust} &nbsp;|&nbsp; <strong>Divisi:</strong> ${modalKdDivisi}`;
+        document.getElementById('detailModalSubInfo').innerHTML = `<strong>Tanggal:</strong> ${modalTgBukti} &nbsp;|&nbsp; <strong>Kode Gudang:</strong> ${modalKdGudang} &nbsp;|&nbsp; <strong>Customer:</strong> ${modalKdCust} - ${modalNmCust} &nbsp;|&nbsp; <strong>Divisi:</strong> ${modalKdDivisi}`;
         document.getElementById('detailModal').style.display = 'flex';
     }
 
@@ -1058,6 +1067,7 @@
         const divisiCheckboxes = document.getElementById('divisiCheckboxes');
         divisiCheckboxes.innerHTML = "";
         globalColDivisi = "";
+        globalColGudang = "AC";
 
         if (data.length === 0) {
             divisiContainer.style.display = "none";
@@ -1074,7 +1084,9 @@
             let val = data[0][key] ? data[0][key].toString().toLowerCase().replace(/\s/g, '') : "";
             if (val === "kddivisi" || val === "kddivisic" || val.includes("divisi")) {
                 globalColDivisi = key;
-                break;
+            }
+            if (val === "kdgudang" || val.includes("gudang")) {
+                globalColGudang = key;
             }
         }
 
@@ -1418,11 +1430,11 @@
                     if (jnstranRow === "RTR" && qty.startsWith("-")) qty = qty.replace("-", "");
                     let bonusRaw = row["AT"] ? row["AT"].toString().trim().toUpperCase() : "";
                     
-                    if (row["BW"]) {
+                    if (!noInvoiceVal && row["BW"]) {
                         noInvoiceVal = row["BW"].toString().trim();
                     }
-                    if (row["AC"]) {
-                        kdGudangVal = row["AC"].toString().trim();
+                    if (!kdGudangVal && row[globalColGudang] !== undefined && row[globalColGudang] !== "") {
+                        kdGudangVal = row[globalColGudang].toString().trim();
                     }
 
                     let totalInvRaw = row["Y"] ? parseFloat(row["Y"].toString().trim()) : 0;
@@ -1455,7 +1467,7 @@
                 lblPreviewNoInvoice.innerText = noInvoiceVal ? ` - No Invoice: ${noInvoiceVal}` : "";
             }
 
-            lblPreviewGudang.innerText = kdGudangVal ? ` - Gudang: ${kdGudangVal}` : "";
+            lblPreviewGudang.innerText = kdGudangVal ? ` - Kode Gudang: ${kdGudangVal}` : "";
             
             let formattedTotal = invoiceTotal.toLocaleString('id-ID');
             previewFooter.innerHTML = `Total Invoice (SAS): <span style="color: #28a745;">Rp ${formattedTotal}</span>`;
@@ -1678,6 +1690,8 @@
                 let totalInvNum = parseFloat(totalInvRaw.replace(/,/g, ''));
                 if (isNaN(totalInvNum)) totalInvNum = 0;
 
+                let kdGudang = row[globalColGudang] !== undefined ? row[globalColGudang].toString().trim() : "";
+
                 rekapSASData.push({
                     kdcust: kdcust,
                     nmcust: nmcust,
@@ -1685,7 +1699,8 @@
                     nobukti: noBuktiRow,
                     tgbukti: tgbukti,
                     total_inv: totalInvNum,
-                    jnstrans: jnstranRow 
+                    jnstrans: jnstranRow,
+                    kdgudang: kdGudang
                 });
             }
 
@@ -1708,21 +1723,29 @@
             }
 
             const wsData = [];
-            wsData.push(["Rekap SAS", "", "", "", "", "", "", "", ""]);
-            wsData.push([`Periode ${periodeStr}\n`, "", "", "", "", "", "", "", ""]);
-            wsData.push(["", "", "", "", "", "", "", "", ""]);
-            wsData.push(["", "", "", "", "", "", "", "", ""]);
-            wsData.push(["", "kdcust", "nmcust", "alamat_kirim", "nobukti", "total_inv", "NO SO", "NO SJ", "NO SI"]);
-            
-            rekapSASData.forEach(row => {
-                wsData.push(["", row.kdcust, row.nmcust, row.alamat_kirim, row.nobukti, row.total_inv, "", "", ""]);
-            });
+            wsData.push(["Rekap SAS"]);
+            wsData.push([`Periode ${periodeStr}`]);
+            wsData.push([]);
+            wsData.push([]);
+
+            if (jnstranFilter === "RTR") {
+                wsData.push(["", "kdcust", "nmcust", "alamat_kirim", "nobukti", "total_inv", "kdgudang", "NO RTR"]);
+                rekapSASData.forEach(row => {
+                    wsData.push(["", row.kdcust, row.nmcust, row.alamat_kirim, row.nobukti, row.total_inv, row.kdgudang, ""]);
+                });
+            } else {
+                wsData.push(["", "kdcust", "nmcust", "alamat_kirim", "nobukti", "total_inv", "kdgudang", "NO SO", "NO SJ", "NO SI"]);
+                rekapSASData.forEach(row => {
+                    wsData.push(["", row.kdcust, row.nmcust, row.alamat_kirim, row.nobukti, row.total_inv, row.kdgudang, "", "", ""]);
+                });
+            }
 
             const newWorksheet = XLSX.utils.aoa_to_sheet(wsData);
             
+            let endCol = jnstranFilter === "RTR" ? 7 : 9;
             newWorksheet['!merges'] = [
-                { s: {r:0, c:0}, e: {r:0, c:8} },
-                { s: {r:1, c:0}, e: {r:1, c:8} }
+                { s: {r:0, c:0}, e: {r:0, c:endCol} },
+                { s: {r:1, c:0}, e: {r:1, c:endCol} }
             ];
 
             const borderStyle = {
@@ -1765,17 +1788,31 @@
                 }
             }
 
-            newWorksheet['!cols'] = [
-                { wch: 2 },    
-                { wch: 10 },   
-                { wch: 28 },   
-                { wch: 35 },   
-                { wch: 15 },   
-                { wch: 15 },   
-                { wch: 11 },   
-                { wch: 11 },   
-                { wch: 11 }    
-            ];
+            if (jnstranFilter === "RTR") {
+                newWorksheet['!cols'] = [
+                    { wch: 2 },    
+                    { wch: 10 },   
+                    { wch: 28 },   
+                    { wch: 35 },   
+                    { wch: 15 },   
+                    { wch: 15 },   
+                    { wch: 11 },   
+                    { wch: 15 }    
+                ];
+            } else {
+                newWorksheet['!cols'] = [
+                    { wch: 2 },    
+                    { wch: 10 },   
+                    { wch: 28 },   
+                    { wch: 35 },   
+                    { wch: 15 },   
+                    { wch: 15 },   
+                    { wch: 11 },   
+                    { wch: 11 },   
+                    { wch: 11 },   
+                    { wch: 11 }    
+                ];
+            }
 
             const newWorkbook = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(newWorkbook, newWorksheet, "Sheet1");
