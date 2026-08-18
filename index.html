@@ -337,7 +337,7 @@
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v1.53.0</div> <!-- Versi Diupdate: Info Grp Gudang dan Kd Gudang di Preview T2C -->
+    <div class="version" id="appVersion">v1.55.0</div> <!-- Versi Diupdate: Format Spesifik Koma (2,25%) untuk Dsc % (BA) -->
     <h2>Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut saja.</p>
     
@@ -897,6 +897,7 @@
         let totalQty = 0;
         let totalJumlah = 0;
         let totalPpn = 0;
+        let totalDiscTambahan = 0;
 
         const headRow = document.getElementById('detailModalHeadRow');
 
@@ -994,8 +995,7 @@
             { key: "AY", label: "Dsc5Rp (AY)" },
             { key: "AZ", label: "Disc1 (AZ)" }, 
             { key: "BA", label: "Dsc7Rp (BA)" },
-            { key: "BB", label: "Dsc8Rp (BB)" },
-            { key: "BC", label: "Dsc9Rp (BC)" }
+            { key: "BB", label: "Dsc8Rp (BB)" }
         ];
 
         const activeDscCols = [];
@@ -1084,10 +1084,14 @@
                 let ppnRaw = row["BE"] ? parseFloat(row["BE"].toString().trim().replace(/,/g, '')) : 0;
                 if (isNaN(ppnRaw)) ppnRaw = 0;
 
+                let bcRaw = row["BC"] ? parseFloat(row["BC"].toString().trim().replace(/,/g, '')) : 0;
+                if (isNaN(bcRaw)) bcRaw = 0;
+
                 if (isBonus) {
                     hargaStdDivided = 0;
                     hargaAO = 0;
                     ppnRaw = 0;
+                    bcRaw = 0;
                 }
 
                 let isRTR = (jnstranRow === "RTR");
@@ -1108,8 +1112,13 @@
                     let dscPctDisplay = "0";
                     if (currentBase !== 0 && dscVal > 0) {
                         let rawPct = (dscVal / currentBase) * 100;
-                        let roundedPct = Math.round(rawPct * 2) / 2; 
-                        dscPctDisplay = (roundedPct % 1 === 0) ? roundedPct.toString() : roundedPct.toFixed(2);
+                        if (col.key === "BA") {
+                            let roundedPct = Math.round(rawPct * 4) / 4; 
+                            dscPctDisplay = (roundedPct % 1 === 0) ? roundedPct.toString() : roundedPct.toFixed(2).replace('.', ',');
+                        } else {
+                            let roundedPct = Math.round(rawPct * 2) / 2; 
+                            dscPctDisplay = (roundedPct % 1 === 0) ? roundedPct.toString() : roundedPct.toFixed(2).replace('.', ',');
+                        }
                     }
                     
                     currentBase -= dscVal;
@@ -1132,10 +1141,12 @@
                 let displayHargaAO = isRTR ? -Math.abs(hargaAO) : hargaAO;
                 let displayJumlahRow = isRTR ? -Math.abs(jumlahRow) : jumlahRow;
                 let displayPpnRaw = isRTR ? -Math.abs(ppnRaw) : ppnRaw;
+                let displayBcRaw = isRTR ? -Math.abs(bcRaw) : bcRaw;
 
                 totalQty += qtyPcs;
                 totalJumlah += displayJumlahRow;
                 totalPpn += displayPpnRaw;
+                totalDiscTambahan += displayBcRaw;
                 
                 let formattedPrice = displayHargaStd.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 let formattedJumlah = displayJumlahRow.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1205,10 +1216,19 @@
             tbody.appendChild(ppnTr);
         }
 
+        const discTambahanTr = document.createElement('tr');
+        discTambahanTr.style.fontWeight = "bold";
+        discTambahanTr.style.backgroundColor = "#f3f4f6";
+        discTambahanTr.innerHTML = `
+            <td colspan="${colspanVal}" style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">Disc Tambahan:</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${totalDiscTambahan.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        `;
+        tbody.appendChild(discTambahanTr);
+
         const grandTotalTr = document.createElement('tr');
         grandTotalTr.style.fontWeight = "bold";
         grandTotalTr.style.backgroundColor = "#e8f4fd";
-        let grandTotal = totalJumlah + totalPpn;
+        let grandTotal = totalJumlah + totalPpn - totalDiscTambahan;
         grandTotalTr.innerHTML = `
             <td colspan="${colspanVal}" style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">GRAND TOTAL:</td>
             <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${grandTotal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
