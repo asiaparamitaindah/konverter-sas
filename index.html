@@ -297,7 +297,7 @@
             cursor: pointer;
         }
 
-        /* --- CSS Tambahan untuk Modal Detail Nota --- */
+        /* --- CSS Tambahan untuk Modal --- */
         .modal {
             display: none; 
             position: fixed; 
@@ -337,8 +337,8 @@
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v1.57.0</div> <!-- Versi Diupdate: Melebarkan Kolom Disc1(AZ), Disc2(BA) dan Jumlah -->
-    <h2>Konverter SAS &rarr; Import Item</h2>
+    <div class="version" id="appVersion">v1.58.0</div> <!-- Versi Diupdate: Pilihan AJI/API di Awal & Custom Logika AJI -->
+    <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut saja.</p>
     
     <div style="text-align: left; margin-bottom: 10px;">
@@ -494,6 +494,18 @@
     <div id="status"></div>
 </div>
 
+<!-- Modal Pilihan Perusahaan -->
+<div id="companyChoiceModal" class="modal">
+    <div class="modal-content" style="max-width: 400px; text-align: center; border-radius: 8px;">
+        <h3 style="color: #333; margin-top: 0; margin-bottom: 10px;">Pilih Perusahaan</h3>
+        <p style="font-size: 14px; color: #555; margin-bottom: 20px;">Silakan pilih perusahaan untuk penyesuaian fitur & perhitungan khusus.</p>
+        <div style="display: flex; gap: 15px; justify-content: center;">
+            <button type="button" class="btn-success" style="flex: 1; padding: 12px; font-size: 16px;" onclick="setCompanyChoice('AJI')">AJI</button>
+            <button type="button" class="btn-primary" style="flex: 1; padding: 12px; font-size: 16px;" onclick="setCompanyChoice('API')">API</button>
+        </div>
+    </div>
+</div>
+
 <div id="detailModal" class="modal">
     <div class="modal-content">
         <span class="close" onclick="closeDetailModal()">&times;</span>
@@ -553,6 +565,7 @@
     
     // KODE BARU: sourceType mapping dinamis
     let sourceType = 'sas'; 
+    let companyChoice = '';
 
     function getCols() {
         if (sourceType === 'trf' || sourceType === 't2c') {
@@ -599,6 +612,63 @@
         document.getElementById('returCoretanModal').style.display = 'none';
     }
 
+    function setCompanyChoice(choice) {
+        companyChoice = choice;
+        document.getElementById('companyChoiceModal').style.display = 'none';
+        document.getElementById('mainTitle').innerHTML = "Konverter SAS &rarr; Import Item (" + choice + ")";
+        
+        if (choice === 'AJI') {
+            document.getElementById('chkIncludePpn').checked = true;
+        } else {
+            document.getElementById('chkIncludePpn').checked = false;
+        }
+        
+        handleNoBuktiInput();
+        if(sourceType === 'sas') handleCariRetur();
+        saveToStorage();
+        
+        checkReturCoretan();
+    }
+
+    function checkReturCoretan() {
+        if (globalRawData.length === 0) return;
+        let startRow = 0;
+        const cols = getCols();
+        let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
+        if (cekAF === "kdbrg" || cekAF.includes("kode")) {
+            startRow = 1;
+        }
+
+        let returCoretanList = [];
+        let seenRetur = new Set();
+        for (let i = startRow; i < globalRawData.length; i++) {
+            let row = globalRawData[i];
+            let noInvoiceBW = row["BW"] ? row["BW"].toString().trim() : "";
+            let noBuktiD = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
+            if (noInvoiceBW !== "") {
+                let key = noBuktiD + "_" + noInvoiceBW;
+                if (!seenRetur.has(key)) {
+                    seenRetur.add(key);
+                    returCoretanList.push({ nobukti: noBuktiD, notaAsli: noInvoiceBW });
+                }
+            }
+        }
+
+        if (returCoretanList.length > 0) {
+            const tbody = document.getElementById('returCoretanModalBody');
+            tbody.innerHTML = "";
+            returCoretanList.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${item.nobukti}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center; color: #dc3545; font-weight: bold;">${item.notaAsli}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('returCoretanModal').style.display = 'flex';
+        }
+    }
+
     // === F U N G S I   S T O R A G E ===
     function saveToStorage() {
         try {
@@ -607,6 +677,7 @@
             sessionStorage.setItem('sas_globalColDivisi', globalColDivisi);
             sessionStorage.setItem('sas_globalColGudang', globalColGudang);
             sessionStorage.setItem('sas_sourceType', sourceType);
+            sessionStorage.setItem('sas_companyChoice', companyChoice);
             
             const checkedDivs = getCheckedDivisi();
             if (checkedDivs) {
@@ -624,6 +695,7 @@
             const savedCol = sessionStorage.getItem('sas_globalColDivisi');
             const savedColGudang = sessionStorage.getItem('sas_globalColGudang');
             const savedSourceType = sessionStorage.getItem('sas_sourceType');
+            const savedCompanyChoice = sessionStorage.getItem('sas_companyChoice');
 
             let hasData = false;
             if (raw) { globalRawData = JSON.parse(raw); hasData = true; }
@@ -631,6 +703,13 @@
             if (savedCol !== null) { globalColDivisi = savedCol; }
             if (savedColGudang !== null) { globalColGudang = savedColGudang; }
             if (savedSourceType) { sourceType = savedSourceType; }
+            if (savedCompanyChoice) { 
+                companyChoice = savedCompanyChoice; 
+                document.getElementById('mainTitle').innerHTML = "Konverter SAS &rarr; Import Item (" + companyChoice + ")";
+                if (companyChoice === 'AJI') {
+                    document.getElementById('chkIncludePpn').checked = true;
+                }
+            }
 
             if (hasData) {
                 if (sourceType === 'trf') {
@@ -689,6 +768,7 @@
         sessionStorage.removeItem('sas_globalColDivisi');
         sessionStorage.removeItem('sas_globalColGudang');
         sessionStorage.removeItem('sas_sourceType');
+        sessionStorage.removeItem('sas_companyChoice');
         sessionStorage.removeItem('sas_checkedDivisions');
 
         globalRawData = [];
@@ -697,6 +777,10 @@
         globalColDivisi = "";
         globalColGudang = "AC";
         sourceType = "sas";
+        companyChoice = "";
+
+        document.getElementById('mainTitle').innerHTML = "Konverter SAS &rarr; Import Item";
+        document.getElementById('chkIncludePpn').checked = false;
 
         const fileInput = document.getElementById('fileInput');
         if (fileInput) { fileInput.value = ""; fileInput.disabled = false; }
@@ -779,6 +863,10 @@
         const modalRetur = document.getElementById('returCoretanModal');
         if (e.target === modalRetur) {
             modalRetur.style.display = 'none';
+        }
+        const modalCompany = document.getElementById('companyChoiceModal');
+        if (e.target === modalCompany) {
+            // Force user to pick
         }
     });
 
@@ -1090,6 +1178,16 @@
 
                 let hargaStdRaw = row["AH"] ? parseFloat(row["AH"].toString().trim().replace(/,/g, '')) : 0;
                 let hargaStdDivided = !isNaN(hargaStdRaw) ? hargaStdRaw / 12 : 0;
+
+                // --- CUSTOM LOGIC AJI ---
+                if (companyChoice === 'AJI' && sourceType === 'sas') {
+                    let valAO = row["AO"] ? parseFloat(row["AO"].toString().trim().replace(/,/g, '')) : 0;
+                    let valAN = row["AN"] ? parseFloat(row["AN"].toString().trim().replace(/,/g, '')) : 1;
+                    if (isNaN(valAO)) valAO = 0;
+                    if (isNaN(valAN) || valAN === 0) valAN = 1;
+                    hargaStdDivided = valAO / valAN;
+                }
+                // ------------------------
                 
                 let hargaAO = row["AO"] ? parseFloat(row["AO"].toString().trim().replace(/,/g, '')) : 0;
                 if (isNaN(hargaAO)) hargaAO = 0;
@@ -1412,53 +1510,19 @@
                 populateDivisiToggle(globalRawData); 
                 calculateSummary(globalRawData);
                 populateSuggestions(globalRawData);
-                handleNoBuktiInput();
-                handleCariRetur();
-
-                saveToStorage(); 
 
                 spinner.style.display = "none";
                 statusDiv.className = "success";
                 statusDiv.innerText = "File SAS sukses dibaca! Ringkasan dokumen telah dimuat di bawah.";
                 statusDiv.style.display = "block";
 
-                // === Deteksi Otomatis & Trigger Pop-up Retur Coretan BW ===
-                let startRow = 0;
-                const cols = getCols();
-                if (globalRawData.length > 0) {
-                    let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
-                    if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-                        startRow = 1;
-                    }
-                }
-
-                let returCoretanList = [];
-                let seenRetur = new Set();
-                for (let i = startRow; i < globalRawData.length; i++) {
-                    let row = globalRawData[i];
-                    let noInvoiceBW = row["BW"] ? row["BW"].toString().trim() : "";
-                    let noBuktiD = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-                    if (noInvoiceBW !== "") {
-                        let key = noBuktiD + "_" + noInvoiceBW;
-                        if (!seenRetur.has(key)) {
-                            seenRetur.add(key);
-                            returCoretanList.push({ nobukti: noBuktiD, notaAsli: noInvoiceBW });
-                        }
-                    }
-                }
-
-                if (returCoretanList.length > 0) {
-                    const tbody = document.getElementById('returCoretanModalBody');
-                    tbody.innerHTML = "";
-                    returCoretanList.forEach(item => {
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${item.nobukti}</td>
-                            <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center; color: #dc3545; font-weight: bold;">${item.notaAsli}</td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
-                    document.getElementById('returCoretanModal').style.display = 'flex';
+                if (!companyChoice) {
+                    document.getElementById('companyChoiceModal').style.display = 'flex';
+                } else {
+                    handleNoBuktiInput();
+                    if(sourceType === 'sas') handleCariRetur();
+                    saveToStorage(); 
+                    checkReturCoretan();
                 }
 
             } catch (error) {
@@ -1507,14 +1571,18 @@
                 populateDivisiToggle(globalRawData); 
                 calculateSummary(globalRawData);
                 populateSuggestions(globalRawData);
-                handleNoBuktiInput();
-
-                saveToStorage(); 
 
                 spinner.style.display = "none";
                 statusDiv.className = "success";
                 statusDiv.innerText = "File Transfer Antar Gudang sukses dibaca! Ringkasan dokumen telah dimuat.";
                 statusDiv.style.display = "block";
+
+                if (!companyChoice) {
+                    document.getElementById('companyChoiceModal').style.display = 'flex';
+                } else {
+                    handleNoBuktiInput();
+                    saveToStorage(); 
+                }
 
             } catch (error) {
                 console.error(error);
@@ -1562,14 +1630,18 @@
                 populateDivisiToggle(globalRawData); 
                 calculateSummary(globalRawData);
                 populateSuggestions(globalRawData);
-                handleNoBuktiInput();
-
-                saveToStorage(); 
 
                 spinner.style.display = "none";
                 statusDiv.className = "success";
                 statusDiv.innerText = "File Transfer Antar Cabang sukses dibaca! Ringkasan dokumen telah dimuat.";
                 statusDiv.style.display = "block";
+
+                if (!companyChoice) {
+                    document.getElementById('companyChoiceModal').style.display = 'flex';
+                } else {
+                    handleNoBuktiInput();
+                    saveToStorage(); 
+                }
 
             } catch (error) {
                 console.error(error);
