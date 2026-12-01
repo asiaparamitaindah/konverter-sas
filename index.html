@@ -1,479 +1,152 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Konverter SAS ke Import Item MASERP (Filter No Bukti)</title>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 50px;
-            display: flex;
-            justify-content: center;
-        }
-        .container {
-            position: relative; 
-            background-color: #ffffff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            width: 100%;
-            max-width: 850px; 
-            text-align: center;
-        }
-        
-        .version {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            font-size: 11px;
-            color: #6c757d;
-            font-weight: bold;
-            background-color: #e9ecef;
-            padding: 4px 8px;
-            border-radius: 4px;
-        }
-
-        h2 { color: #333; margin-bottom: 5px; margin-top: 10px; }
-        p { color: #666; margin-bottom: 20px; font-size: 14px; }
-        .form-group {
-            margin: 20px 0;
-            text-align: left;
-        }
-        label {
-            font-weight: bold;
-            display: block;
-            margin-bottom: 8px;
-            color: #444;
-        }
-        input[type="text"], input[type="number"], input[type="file"], select {
-            display: block;
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        select {
-            background-color: #fff;
-            cursor: pointer;
-        }
-        input:disabled {
-            background-color: #e9ecef;
-            cursor: not-allowed;
-        }
-        .help-text {
-            display: block;
-            margin-top: 5px;
-            font-size: 12px;
-            color: #777;
-        }
-        button {
-            color: white;
-            border: none;
-            padding: 14px 20px;
-            font-size: 16px;
-            border-radius: 4px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: bold;
-            transition: background 0.3s;
-            margin-top: 10px;
-        }
-        .btn-success { background-color: #28a745; }
-        .btn-success:hover { background-color: #218838; }
-        .btn-primary { background-color: #007bff; }
-        .btn-primary:hover { background-color: #0069d9; }
-        .btn-danger { background-color: #dc3545; padding: 4px 8px; font-size: 11px; margin: 0; border-radius: 3px; }
-        .btn-danger:hover { background-color: #c82333; }
-        
-        #status {
-            margin-top: 15px;
-            font-weight: bold;
-            padding: 10px;
-            border-radius: 4px;
-            display: none;
-        }
-        .success { background-color: #d4edda; color: #155724; display: block !important; }
-        .error { background-color: #f8d7da; color: #721c24; display: block !important; }
-        .processing { background-color: #fff3cd; color: #856404; display: block !important; }
-        .mapping-info {
-            background-color: #e9ecef;
-            padding: 15px;
-            border-radius: 5px;
-            text-align: left;
-            font-size: 13px;
-            color: #555;
-            margin-bottom: 20px;
-        }
-        .mapping-info ul {
-            margin: 5px 0 0 0;
-            padding-left: 20px;
-        }
-        
-        .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #28a745;
-            border-radius: 50%;
-            width: 35px;
-            height: 35px;
-            animation: spin 1s linear infinite;
-            margin: 15px auto;
-            display: none;
-        }
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .summary-box {
-            background-color: #e8f4fd;
-            border: 1px solid #bbeeeb;
-            padding: 15px;
-            border-radius: 6px;
-            text-align: left;
-            font-size: 13px;
-            margin-bottom: 20px;
-            display: none;
-        }
-        .summary-title {
-            font-weight: bold;
-            color: #1d4ed8;
-            margin-bottom: 8px;
-        }
-        .summary-grid {
-            display: block;
-        }
-        .summary-item {
-            display: inline-block;
-            background: #ffffff;
-            padding: 5px 10px;
-            margin: 3px;
-            border-radius: 4px;
-            border: 1px solid #d0e1fd;
-            font-weight: bold;
-        }
-        .preview-box {
-            background-color: #f9fafb;
-            border: 1px solid #e5e7eb;
-            padding: 15px;
-            border-radius: 6px;
-            text-align: left;
-            font-size: 13px;
-            margin-top: 20px;
-            max-height: 400px;
-            display: none;
-            flex-direction: column;
-        }
-        .preview-table-container {
-            max-height: 250px;
-            overflow-y: auto;
-            margin-bottom: 10px;
-            border: 1px solid #e5e7eb;
-        }
-        .preview-box table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .preview-box th, .preview-box td {
-            border-bottom: 1px solid #e5e7eb;
-            border-right: 1px solid #e5e7eb;
-            padding: 6px 8px;
-            text-align: left;
-            white-space: nowrap;
-        }
-        .preview-box th {
-            background-color: #f3f4f6;
-            font-weight: bold;
-            position: sticky;
-            top: 0;
-        }
-        
-        .preview-footer {
-            border-top: 2px dashed #ccc;
-            padding-top: 10px;
-            text-align: right;
-            font-weight: bold;
-            font-size: 14px;
-            color: #333;
-        }
-
-        .suggestion-box {
-            position: absolute;
-            top: 100%; 
-            left: 0;
-            background-color: #ffffff;
-            border: 1px solid #ccc;
-            border-top: none;
-            max-height: 150px; 
-            overflow-y: auto;
-            width: 100%;
-            z-index: 1000;
-            display: none;
-            border-radius: 0 0 4px 4px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            box-sizing: border-box;
-        }
-        .suggestion-item {
-            padding: 8px 10px;
-            cursor: pointer;
-            font-size: 14px;
-            border-bottom: 1px solid #eee;
-            color: #333;
-        }
-        .suggestion-item:hover {
-            background-color: #e8f4fd;
-        }
-        .suggestion-active {
-            background-color: #007bff !important;
-            color: #ffffff !important;
-        }
-
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.3s;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .tab-container {
-            display: flex;
-            border-bottom: 2px solid #007bff;
-            margin-bottom: 20px;
-            margin-top: 20px;
-        }
-        .tab-btn {
-            flex: 1;
-            padding: 12px;
-            cursor: pointer;
-            border-radius: 5px 5px 0 0;
-            background-color: #f8f9fa;
-            border: 1px solid #dee2e6;
-            border-bottom: none;
-            margin-right: 2px;
-            font-weight: bold;
-            color: #6c757d;
-            transition: 0.3s;
-            text-align: center;
-        }
-        .tab-btn.active {
-            background-color: #007bff;
-            color: white;
-            border-color: #007bff;
-        }
-
-        /* --- CSS Tambahan untuk Checkbox Divisi --- */
-        .checkbox-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-top: 8px;
-            background: #f8f9fa;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        .checkbox-group label {
-            font-weight: normal;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            cursor: pointer;
-            margin-bottom: 0;
-        }
-        .checkbox-group input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            margin: 0;
-            cursor: pointer;
-        }
-
-        /* --- CSS Tambahan untuk Modal --- */
-        .modal {
-            display: none; 
-            position: fixed; 
-            z-index: 2000; 
-            left: 0; 
-            top: 0; 
-            width: 100%; 
-            height: 100%; 
-            overflow: auto; 
-            background-color: rgba(0,0,0,0.5); 
-            justify-content: center; 
-            align-items: center;
-        }
-        .modal-content {
-            background-color: #fff; 
-            margin: auto; 
-            padding: 20px; 
-            border: 1px solid #888; 
-            width: 95%; 
-            max-width: 1100px; 
-            border-radius: 8px; 
-            position: relative; 
-            text-align: left;
-        }
-        .close {
-            color: #aaa; 
-            float: right; 
-            font-size: 28px; 
-            font-weight: bold; 
-            cursor: pointer;
-        }
-        .close:hover { 
-            color: black; 
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konverter SAS ke Import Item MASERP</title>
+<script defer src="./vendor/xlsx.bundle.js"></script>
+<style>
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#f4f7f6;margin:0;padding:24px 12px;display:flex;justify-content:center;color:#333}
+.container{position:relative;background:#fff;padding:26px;border-radius:8px;box-shadow:0 4px 6px rgba(0,0,0,.08);width:100%;max-width:850px;text-align:center}
+.version{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;color:#6c757d;background:#e9ecef;padding:4px 8px;border-radius:4px}
+h2{margin:8px 0 4px}
+p{color:#666;margin:0 0 18px;font-size:14px}
+.form-group{margin:16px 0;text-align:left}
+label{font-weight:700;display:block;margin-bottom:6px;color:#444;font-size:14px}
+input[type=text],input[type=file],select{display:block;width:100%;padding:9px 10px;border:1px solid #ccc;border-radius:4px;font-size:14px;background:#fff}
+input:disabled{background:#e9ecef;cursor:not-allowed}
+.help{display:block;margin-top:4px;font-size:12px;color:#777}
+button{color:#fff;border:0;padding:12px 18px;font-size:15px;border-radius:4px;cursor:pointer;width:100%;font-weight:700;margin-top:10px}
+.btn-g{background:#28a745}.btn-g:hover{background:#218838}
+.btn-b{background:#007bff}.btn-b:hover{background:#0069d9}
+.btn-r{background:#dc3545}.btn-r:hover{background:#c82333}
+.btn-nav{background:#6c757d;width:auto;margin-top:0;padding:10px 12px;font-size:13px}.btn-nav:hover:not(:disabled){background:#5a6268}.btn-nav:disabled{opacity:.45;cursor:not-allowed}
+.btn-log{background:#17a2b8;width:auto;margin-top:0;padding:4px 10px;font-size:12px}.btn-log:hover{background:#138496}
+.btn-co{flex:1;margin-top:0;padding:12px 10px;line-height:1.3}.btn-co small{display:block;font-size:11.5px;font-weight:400;opacity:.92;margin-top:4px}
+.nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12px;color:#555}
+.nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag-ok{display:inline-block;background:#d4edda;color:#155724;border:1px solid #c3e6cb;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
+.flex{display:flex;gap:10px;align-items:flex-start}
+.flex-1{flex:1;position:relative}
+.hidden{display:none!important}
+.r{text-align:right}.c{text-align:center}
+#status{margin-top:14px;font-weight:700;padding:10px;border-radius:4px;display:none}
+.success{background:#d4edda;color:#155724;display:block!important}
+.error{background:#f8d7da;color:#721c24;display:block!important}
+.processing{background:#fff3cd;color:#856404;display:block!important}
+.spinner{border:4px solid #f3f3f3;border-top:4px solid #28a745;border-radius:50%;width:32px;height:32px;animation:spin 1s linear infinite;margin:14px auto;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.summary{background:#e8f4fd;border:1px solid #bbeeeb;padding:12px;border-radius:6px;text-align:left;font-size:13px;margin-bottom:16px;display:none}
+.summary-title{font-weight:700;color:#1d4ed8;margin-bottom:6px}
+.badge{display:inline-block;background:#fff;padding:4px 9px;margin:3px;border-radius:4px;border:1px solid #d0e1fd;font-weight:700;cursor:pointer;user-select:none;transition:.15s}
+.badge:hover{background:#dbeafe;border-color:#93c5fd}
+.badge.active{background:#007bff;color:#fff;border-color:#007bff}
+.badge-clear{background:#f8f9fa;color:#555;border-color:#ccc;font-weight:600}
+.preview{background:#f9fafb;border:1px solid #e5e7eb;padding:14px;border-radius:6px;text-align:left;font-size:13px;margin-top:18px;display:none;flex-direction:column}
+.scroll{max-height:260px;overflow:auto;margin:8px 0;border:1px solid #e5e7eb;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;padding:7px 8px;text-align:left;white-space:nowrap}
+th:last-child,td:last-child{border-right:0}
+th{background:#f3f4f6;font-weight:700;position:sticky;top:0;z-index:1}
+tr.tot{font-weight:700;background:#f3f4f6}
+tr.gtot{font-weight:700;background:#e8f4fd}
+.pfoot{border-top:2px dashed #ccc;padding-top:8px;text-align:right;font-weight:700;font-size:14px}
+.sugs{position:absolute;top:100%;left:0;width:100%;max-height:180px;overflow-y:auto;background:#fff;border:1px solid #ccc;border-top:0;border-radius:0 0 4px 4px;box-shadow:0 4px 6px rgba(0,0,0,.1);z-index:1000;display:none}
+.sug{padding:7px 10px;cursor:pointer;font-size:14px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.sug:hover{background:#e8f4fd}
+.sug.act{background:#007bff;color:#fff}
+.sug-done{color:#155724;font-weight:700;font-size:12px}
+.sug.act .sug-done{color:#d4edda}
+.sug-meta{padding:6px 10px;font-size:12px;color:#777;background:#f8f9fa}
+.tabs{display:flex;border-bottom:2px solid #007bff;margin:16px 0}
+.tab{flex:1;padding:10px 6px;cursor:pointer;border-radius:5px 5px 0 0;background:#f8f9fa;border:1px solid #dee2e6;border-bottom:0;margin-right:2px;font-weight:700;font-size:13px;color:#6c757d}
+.tab.active{background:#007bff;color:#fff;border-color:#007bff}
+.pane{display:none}.pane.active{display:block}
+.checks{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;background:#f8f9fa;padding:10px;border:1px solid #ccc;border-radius:4px}
+.checks label{font-weight:400;display:flex;align-items:center;gap:6px;cursor:pointer;margin:0}
+.checks input{width:16px;height:16px;margin:0;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;z-index:2000;overflow:auto;background:rgba(0,0,0,.5);justify-content:center;align-items:center;padding:16px}
+.modal-box{background:#fff;padding:20px;border:1px solid #888;width:95%;max-width:1100px;border-radius:8px;text-align:left}
+.mhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.mopts{display:flex;align-items:center;gap:14px;font-size:13px}
+.mopts label{display:flex;align-items:center;gap:5px;font-weight:400;margin:0;cursor:pointer}
+.close{color:#888;font-size:26px;font-weight:700;cursor:pointer;line-height:1}.close:hover{color:#000}
+</style>
 </head>
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v1.58.0</div> <!-- Versi Diupdate: Pilihan AJI/API di Awal & Custom Logika AJI -->
+    <div class="version" id="appVersion">v2.3.0 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
-    <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut saja.</p>
-    
-    <div style="text-align: left; margin-bottom: 10px;">
-        <button type="button" class="btn-primary" style="padding: 6px 12px; font-size: 12px; width: auto; margin-top: 0;" onclick="toggleAturanKonversi()">Show/Hide Aturan Konversi</button>
+    <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
+
+    <div class="tabs">
+        <div class="tab active" data-tab="sas" id="btn-tab-sas">Input SAS Utama</div>
+        <div class="tab" data-tab="trf" id="btn-tab-trf">Transfer Antar Gudang</div>
+        <div class="tab" data-tab="t2c" id="btn-tab-t2c">Transfer Antar Cabang</div>
     </div>
 
-    <div id="aturanKonversiBox" class="mapping-info" style="display: none;">
-        <strong>Aturan Konversi:</strong><br>
-        <strong>1. SAS Utama:</strong><br>
-        <ul>
-            <li>Jenis: C, No Bukti: D, Kode Brg: AF, Qty: AS</li>
-        </ul>
-        <strong>2. Transfer Antar Gudang / Cabang:</strong><br>
-        <ul>
-            <li>Jenis: A, No Bukti: B, Kode Brg: J, Qty: W</li>
-        </ul>
-        (Jika salah satu file di-upload, tab lain akan otomatis terkunci. Gunakan tombol Reset untuk membuka kunci).
-    </div>
+    <div id="tab-sas" class="pane active"><div class="form-group"><label for="fileInput">Pilih file SAS (.xlsx):</label><input type="file" id="fileInput" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div></div>
+    <div id="tab-trf" class="pane"><div class="form-group"><label for="fileTrfInput">Pilih file Transfer Antar Gudang (.xlsx / .csv):</label><input type="file" id="fileTrfInput" accept=".xlsx,.xls,.csv"></div></div>
+    <div id="tab-t2c" class="pane"><div class="form-group"><label for="fileT2cInput">Pilih file Transfer Antar Cabang (.xlsx / .csv):</label><input type="file" id="fileT2cInput" accept=".xlsx,.xls,.csv"></div></div>
 
-    <!-- Tab Container -->
-    <div class="tab-container">
-        <div class="tab-btn active" onclick="switchTab('sas')" id="btn-tab-sas">Input SAS Utama</div>
-        <div class="tab-btn" onclick="switchTab('trf')" id="btn-tab-trf">Transfer Antar Gudang</div>
-        <div class="tab-btn" onclick="switchTab('t2c')" id="btn-tab-t2c">Transfer Antar Cabang</div>
-        <div class="tab-btn" onclick="switchTab('retur')" id="btn-tab-retur">Pencarian Retur</div>
-    </div>
-
-    <!-- Tab Content SAS Utama -->
-    <div id="tab-sas" class="tab-content active">
-        <div class="form-group">
-            <label for="fileInput">Pilih file SAS (.xlsx / .csv):</label>
-            <input type="file" id="fileInput" accept=".xlsx, .xls, .csv" onchange="handleFileSelect(this)">
-        </div>
-    </div>
-
-    <!-- Tab Content Transfer Antar Gudang -->
-    <div id="tab-trf" class="tab-content">
-        <div class="form-group">
-            <label for="fileTrfInput">Pilih file Transfer Antar Gudang (.xlsx / .csv):</label>
-            <input type="file" id="fileTrfInput" accept=".xlsx, .xls, .csv" onchange="handleFileTrfSelect(this)">
-        </div>
-    </div>
-
-    <!-- Tab Content Transfer Antar Cabang -->
-    <div id="tab-t2c" class="tab-content">
-        <div class="form-group">
-            <label for="fileT2cInput">Pilih file Transfer Antar Cabang (.xlsx / .csv):</label>
-            <input type="file" id="fileT2cInput" accept=".xlsx, .xls, .csv" onchange="handleFileT2cSelect(this)">
-        </div>
-    </div>
-
-    <!-- Tab Content Pencarian Retur -->
-    <div id="tab-retur" class="tab-content">
-        <div class="form-group">
-            <label>Pencarian Retur (Berdasarkan kdcust atau nmcust):</label>
-            <input type="text" id="searchKdcust" placeholder="Ketik Kode/Nama Customer (Contoh: 00-0035)..." autocomplete="off" oninput="handleCariRetur()">
-            <small class="help-text">Hasil akan otomatis muncul di bawah berdasarkan file SAS yang telah di-upload. <strong>Klik No Bukti</strong> untuk melihat detail nota.</small>
-        </div>
-        
-        <div class="preview-table-container" style="max-height: 400px; border: 1px solid #e5e7eb;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                <thead>
-                    <tr style="background-color: #f3f4f6;">
-                        <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0;">Kode Customer</th>
-                        <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0;">Nama Customer</th>
-                        <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0;">No Bukti Retur</th>
-                        <th style="padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0;">No Bukti Asli</th>
-                    </tr>
-                </thead>
-                <tbody id="returSearchResultBody">
-                    <tr><td colspan="4" style="text-align: center; padding: 15px; color: #888;">Silakan ketik Kode atau Nama Customer...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Shared Input Controls (Tersembunyi jika di Tab Pencarian Retur) -->
     <div id="sharedControls">
         <div id="loadingSpinner" class="spinner"></div>
-
-        <div id="summaryBox" class="summary-box">
-            <div class="summary-title">📊 Ringkasan No Bukti Ditemukan:</div>
-            <div id="summaryGrid" class="summary-grid"></div>
+        <div id="summaryBox" class="summary">
+            <div class="summary-title">Ringkasan No Bukti Ditemukan <span style="font-weight:400;color:#555">(klik prefix untuk filter):</span></div>
+            <div id="summaryGrid"></div>
         </div>
 
         <div class="form-group">
             <label for="jnstranDropdown">Filter Jenis Transaksi (jnstran):</label>
-            <select id="jnstranDropdown" onchange="handleNoBuktiInput()">
+            <select id="jnstranDropdown">
                 <option value="ALL">Semua</option>
                 <option value="ISJ">ISJ Saja (SAS)</option>
                 <option value="RTR">RTR Saja (SAS)</option>
-                <option value="TRF">TRF Saja (Antar Gudang)</option>
-                <option value="T2C">T2C Saja (Antar Cabang)</option>
             </select>
-            <small class="help-text">Pilih jenis transaksi yang ingin diekspor atau dipreview.</small>
         </div>
 
-        <div id="divisiContainer" class="form-group" style="display: none;">
+        <div id="divisiContainer" class="form-group hidden">
             <label>Filter Divisi (kddivisic):</label>
-            <div id="divisiCheckboxes" class="checkbox-group"></div>
-            <small class="help-text">Centang divisi yang ingin disertakan dalam proses (data dibaca otomatis dari Excel).</small>
+            <div id="divisiCheckboxes" class="checks"></div>
         </div>
 
         <div class="form-group">
-            <label for="noBuktiInput">Filter No Bukti (Ketik untuk Preview):</label>
-            <div style="display: flex; gap: 10px; align-items: flex-start;">
-                <div style="flex: 1; position: relative;">
-                    <input type="text" id="noBuktiInput" placeholder="Contoh: DAM26060003" autocomplete="off" oninput="handleNoBuktiInput()" onfocus="handleNoBuktiInput()" onkeydown="handleNoBuktiKeyDown(event)">
-                    <div id="suggestionBox" class="suggestion-box"></div>
+            <label for="noBuktiInput">Filter No Bukti (Ketik atau pakai &#9664; / &#9654; untuk Preview):</label>
+            <div class="flex">
+                <button type="button" class="btn-nav" id="btnPrevNota" title="Nota sebelumnya" disabled>&#9664;</button>
+                <div class="flex-1">
+                    <input type="text" id="noBuktiInput" placeholder="Contoh: DAM26060003" autocomplete="off">
+                    <div id="suggestionBox" class="sugs"></div>
                 </div>
-                <button type="button" class="btn-success" style="margin-top: 0; padding: 10px 15px; width: auto;" onclick="showDetailNota()">Lihat Detail Nota</button>
+                <button type="button" class="btn-nav" id="btnNextNota" title="Nota berikutnya" disabled>&#9654;</button>
+                <button type="button" class="btn-g" id="btnDetailNota" style="margin-top:0;padding:10px 14px;width:auto">Lihat Detail Nota</button>
             </div>
-            <small class="help-text">Ketik No Bukti secara lengkap untuk memunculkan preview barang di bawah.</small>
+            <div id="navBar" class="nav-bar hidden">
+                <span id="navPosText"></span>
+                <div class="nav-right">
+                    <span id="navExportedText"></span>
+                    <button type="button" class="btn-log hidden" id="btnExportLog" title="Download Log / Bukti Kerja Export Harian">Download Log Export</button>
+                </div>
+            </div>
         </div>
 
-        <hr style="margin: 30px 0; border: 1px solid #eef2f5;">
+        <hr style="margin:22px 0;border:1px solid #eef2f5">
 
-        <div id="previewBox" class="preview-box">
-            <strong>🔍 Preview Barang (<span id="lblNoBukti" style="color:#28a745;"></span>)<span id="lblPreviewNoInvoice" style="color:red; margin-left:8px; font-weight:bold;"></span><span id="lblPreviewGudang" style="color:#007bff; margin-left:8px; font-weight:bold;"></span></strong>
-            <div class="preview-table-container">
+        <div id="previewBox" class="preview">
+            <strong>
+                Preview Barang (<span id="lblNoBukti" style="color:#28a745"></span>)<span id="lblExportedBadge" class="tag-ok hidden">&#10003; Sudah di-export</span>
+                <span id="lblPreviewNoInvoice" style="margin-left:8px"></span>
+                <span id="lblPreviewGudang" style="color:#007bff;margin-left:8px"></span>
+            </strong>
+            <div class="scroll">
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Kode Barang</th>
-                            <th>Nama Barang</th>
-                            <th>Qty (Pcs)</th>
-                            <th>Satuan</th>
-                            <th>Is Bonus</th>
-                            <th style="width: 100px;">Aksi</th> 
-                        </tr>
-                    </thead>
+                    <thead><tr><th>Kode Barang</th><th>Nama Barang</th><th class="r">Qty (Pcs)</th><th class="c">Satuan</th><th class="c">Is Bonus</th></tr></thead>
                     <tbody id="previewBody"></tbody>
                 </table>
             </div>
-            <div id="previewFooter" class="preview-footer"></div>
+            <div id="previewFooter" class="pfoot"></div>
         </div>
 
         <div class="form-group">
@@ -484,1912 +157,1062 @@
                 <option value="csv">CSV (.csv)</option>
             </select>
         </div>
-        
-        <button class="btn-success" onclick="processFile()">Proses & Download Import Item</button>
-        <button id="btnRekapSAS" class="btn-primary" onclick="processRekapSAS()">Download Rekap File (Tanpa Duplikat)</button>
+
+        <button type="button" class="btn-g" id="btnProcessFile">Proses &amp; Download Import Item (Enter)</button>
+        <button type="button" class="btn-b" id="btnRekapSAS">Download Rekap File (Tanpa Duplikat)</button>
     </div>
 
-    <button class="btn-danger" style="padding: 14px 20px; font-size: 16px; margin-top: 10px; width: 100%; border-radius: 4px;" onclick="resetData()">Reset Semua Data (Buka Kunci)</button>
-    
+    <button type="button" class="btn-r" id="btnResetData">Reset Semua Data (Buka Kunci)</button>
     <div id="status"></div>
 </div>
 
-<!-- Modal Pilihan Perusahaan -->
 <div id="companyChoiceModal" class="modal">
-    <div class="modal-content" style="max-width: 400px; text-align: center; border-radius: 8px;">
-        <h3 style="color: #333; margin-top: 0; margin-bottom: 10px;">Pilih Perusahaan</h3>
-        <p style="font-size: 14px; color: #555; margin-bottom: 20px;">Silakan pilih perusahaan untuk penyesuaian fitur & perhitungan khusus.</p>
-        <div style="display: flex; gap: 15px; justify-content: center;">
-            <button type="button" class="btn-success" style="flex: 1; padding: 12px; font-size: 16px;" onclick="setCompanyChoice('AJI')">AJI</button>
-            <button type="button" class="btn-primary" style="flex: 1; padding: 12px; font-size: 16px;" onclick="setCompanyChoice('API')">API</button>
+    <div class="modal-box c" style="max-width:460px">
+        <h3 style="margin:0 0 8px">Pilih Perusahaan</h3>
+        <p style="margin-bottom:16px">Pilih perusahaan untuk penyesuaian harga &amp; PPN.</p>
+        <div class="flex" style="align-items:stretch">
+            <button type="button" class="btn-g btn-co" data-company="AJI">
+                AJI
+                <small>Harga: AO / AN<br>Default Include PPN</small>
+            </button>
+            <button type="button" class="btn-b btn-co" data-company="API">
+                API
+                <small>Harga: AH / 12<br>PPN 11% terpisah</small>
+            </button>
         </div>
     </div>
 </div>
 
 <div id="detailModal" class="modal">
-    <div class="modal-content">
-        <span class="close" onclick="closeDetailModal()">&times;</span>
-        <label style="float: right; margin-right: 15px; margin-top: 6px; font-size: 13px; font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer; color: #333;">
-            <input type="checkbox" id="chkIncludePpn" onchange="showDetailNota()"> include PPN
-        </label>
-        <label style="float: right; margin-right: 15px; margin-top: 6px; font-size: 13px; font-weight: normal; display: flex; align-items: center; gap: 5px; cursor: pointer; color: #333;">
-            <input type="checkbox" id="chkShowHargaLsn" onchange="showDetailNota()"> Tampilkan Harga LSN
-        </label>
-        <h3 style="color: #333; margin-top: 0; margin-bottom: 5px;">Detail Keseluruhan Nota: <span id="detailModalNoBukti" style="color: #007bff;"></span></h3>
-        <div id="detailModalSubInfo" style="margin-bottom: 15px; font-size: 14px; color: #555;"></div>
-        <div class="preview-table-container" style="max-height: 450px; border: 1px solid #e5e7eb;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                <thead>
-                    <tr style="background-color: #f3f4f6;" id="detailModalHeadRow">
-                        <!-- Tabel ini akan dirender ulang oleh javascript -->
-                    </tr>
-                </thead>
-                <tbody id="detailModalBody"></tbody>
-            </table>
+    <div class="modal-box">
+        <div class="mhead">
+            <h3 style="margin:0">Detail Nota: <span id="detailModalNoBukti" style="color:#007bff"></span></h3>
+            <div class="mopts">
+                <label id="wrapShowHargaLsn"><input type="checkbox" id="chkShowHargaLsn"> Harga LSN</label>
+                <label id="wrapIncludePpn"><input type="checkbox" id="chkIncludePpn"> Include PPN</label>
+                <span class="close" data-close="detailModal">&times;</span>
+            </div>
+        </div>
+        <div id="detailModalSubInfo" style="margin-bottom:10px;font-size:14px;color:#555"></div>
+        <div class="scroll" style="max-height:450px">
+            <table><thead><tr id="detailModalHeadRow"></tr></thead><tbody id="detailModalBody"></tbody></table>
         </div>
     </div>
 </div>
 
-<!-- Modal Pop-up User Friendly Khusus Deteksi Retur Coretan -->
 <div id="returCoretanModal" class="modal">
-    <div class="modal-content" style="max-width: 500px; text-align: center; border: 1px solid #f5c6cb; border-radius: 8px;">
-        <span class="close" onclick="closeReturCoretanModal()">&times;</span>
-        <h3 style="color: #dc3545; margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 8px;">
-            ⚠️ Terdeteksi Terdapat Retur Coretan!
-        </h3>
-        <p style="font-size: 13.5px; color: #555; margin-bottom: 15px; line-height: 1.4; text-align: left;">
-            Sistem mendeteksi adanya isi pada kolom <strong>noinvoice (BW)</strong>. Berikut adalah rincian nota retur beserta nota aslinya yang terpengaruh:
-        </p>
-        <div class="preview-table-container" style="max-height: 250px; border: 1px solid #e5e7eb; margin-bottom: 10px;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                <thead>
-                    <tr style="background-color: #fdf3f4; color: #dc3545;">
-                        <th style="padding: 10px; border-bottom: 2px solid #f5c6cb; font-weight: bold; text-align: center;">No. Bukti Retur (D)</th>
-                        <th style="padding: 10px; border-bottom: 2px solid #f5c6cb; font-weight: bold; text-align: center;">Nota Asli (BW)</th>
-                    </tr>
-                </thead>
+    <div class="modal-box c" style="max-width:480px;border-color:#f5c6cb">
+        <div class="mhead" style="justify-content:center;position:relative">
+            <h3 style="color:#dc3545;margin:0">Terdeteksi Retur Coretan!</h3>
+            <span class="close" data-close="returCoretanModal" style="position:absolute;right:0">&times;</span>
+        </div>
+        <p style="font-size:13.5px;margin:8px 0 10px;text-align:left">Kolom <strong id="lblReturCoretanCol">noinvoice (BW)</strong> terisi pada nota retur berikut:</p>
+        <div class="scroll" style="max-height:240px">
+            <table>
+                <thead><tr style="color:#dc3545"><th class="c" id="thReturCoretanNb">No. Bukti Retur (D)</th><th class="c" id="thReturCoretanInv">Nota Asli (BW)</th></tr></thead>
                 <tbody id="returCoretanModalBody"></tbody>
             </table>
         </div>
-        <button type="button" class="btn-primary" style="margin-top: 10px; padding: 10px 25px; font-size: 14px; width: auto; background-color: #dc3545; font-weight: bold;" onclick="closeReturCoretanModal()">Mengerti & Lanjutkan</button>
+        <button type="button" class="btn-r" data-close="returCoretanModal" style="width:auto;padding:10px 22px;font-size:14px">Mengerti &amp; Lanjutkan</button>
     </div>
 </div>
 
 <script>
-    let globalRawData = [];
-    let uniqueNoBuktiList = []; 
-    let manualItemsList = []; 
-    let currentFocusNoBukti = -1;
-    let globalColDivisi = ""; 
-    let globalColGudang = "AC"; 
-    
-    // KODE BARU: sourceType mapping dinamis
-    let sourceType = 'sas'; 
-    let companyChoice = '';
+(() => {
+    const STORE_KEY = 'konverter_sas_v21';
+    const MAX_SUG = 100;
+    const PETUNJUK = "Petunjuk penggunaan Excel ini: (PENTING!!! Jangan hapus petunjuk ini karena akan membuat import gagal.) \nKurung (angka) di samping judul nama adalah batas karakter untuk Field tersebut. \n";
+    const BORDER = { top:{style:'thin',color:{rgb:'000000'}}, bottom:{style:'thin',color:{rgb:'000000'}}, left:{style:'thin',color:{rgb:'000000'}}, right:{style:'thin',color:{rgb:'000000'}} };
+    // Meta diskon: [fallbackCol, aliases, labelPrefix, pctPrefix, roundStep, wide]
+    const DSC_META = [
+        ['AU', ['dsc1rp','disc1rp'], 'Dsc1Rp', '', 2, 0],
+        ['AV', ['dsc2rp','disc2rp'], 'Dsc2Rp', '', 2, 0],
+        ['AW', ['dsc3rp','disc3rp'], 'Dsc3Rp', '', 2, 0],
+        ['AX', ['dsc4rp','disc4rp'], 'Dsc4Rp', '', 2, 0],
+        ['AY', ['dsc5rp','disc5rp'], 'Dsc5Rp', '', 2, 0],
+        ['AZ', ['dsc6rp','disc6rp'], 'Disc1',  'Disc1 %', 2, 1],
+        ['BA', ['dsc7rp','disc7rp'], 'Disc2',  'Disc2 %', 4, 1],
+        ['BB', ['dsc8rp','disc8rp'], 'Dsc8Rp', '', 2, 0]
+    ];
+    const DEFAULT_SAS_COLS = {
+        jt:'C', nb:'D', tg:'E', dv:'', kc:'G', nc:'H', al:'I', jm:'Y', gd:'AC',
+        kb:'AF', nm:'AG', ah:'AH', an:'AN', ao:'AO', q:'AS', b:'AT',
+        dsc: DSC_META.map(m => m[0]), bc:'BC', be:'BE', bw:'BW', bx:'BX'
+    };
+    const SRC = {
+        sas: { input:'fileInput',    jt:'ALL', label:'SAS',                   title:'Rekap SAS',                   prefix:'REKAP_SAS', opts:[['ALL','Semua'],['ISJ','ISJ Saja (SAS)'],['RTR','RTR Saja (SAS)']] },
+        trf: { input:'fileTrfInput', jt:'TRF', label:'Transfer Antar Gudang', title:'Rekap Transfer Antar Gudang', prefix:'REKAP_TRF', opts:[['ALL','Semua'],['TRF','TRF Saja (Antar Gudang)']] },
+        t2c: { input:'fileT2cInput', jt:'T2C', label:'Transfer Antar Cabang', title:'Rekap Transfer Antar Cabang', prefix:'REKAP_T2C', opts:[['ALL','Semua'],['T2C','T2C Saja (Antar Cabang)']] }
+    };
 
-    function getCols() {
-        if (sourceType === 'trf' || sourceType === 't2c') {
+    // State terkompresi + indeks O(1) di memori
+    const S = {
+        rows: [],           // Baris ringkas (hanya kolom yg dibutuhkan -> hemat 60-80% RAM & storage)
+        byNb: new Map(),    // Index O(1): nobukti -> Row[]
+        divList: [],        // Daftar unik divisi
+        uniqueNb: [],       // Daftar nobukti sesuai filter aktif
+        nbIdx: new Map(),   // Index O(1): nobukti -> posisi di uniqueNb
+        exported: new Map(),// Map nobukti -> timestamp waktu export di sesi ini
+        prefix: '',         // Filter prefix 3-huruf aktif (mis. IVM, IVR)
+        cols: { ...DEFAULT_SAS_COLS },
+        focus: -1,
+        type: 'sas',
+        company: ''
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const isMut = () => S.type !== 'sas';
+    const str = (r, k) => (r && r[k] !== undefined && r[k] !== null) ? String(r[k]).trim() : '';
+    const esc = (v) => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const fmt = (n, d = 0) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const rp = (n) => 'Rp ' + fmt(n, 2);
+
+    function num(v) {
+        if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+        let s = String(v ?? '').trim();
+        if (!s) return 0;
+        if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+        else if (/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.');
+        else s = s.replace(/,/g, '');
+        const n = parseFloat(s);
+        return Number.isFinite(n) ? n : 0;
+    }
+
+    function fmtDate(v) {
+        if (v === undefined || v === null || v === '') return '';
+        if (typeof v === 'number' && v > 20000 && v < 80000) {
+            const d = new Date(Math.round((v - 25569) * 86400000));
+            if (!isNaN(d)) return `${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}/${d.getUTCFullYear()}`;
+        }
+        return String(v).trim();
+    }
+
+    function dateTs(s) {
+        let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+        m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+        if (m) return Date.UTC(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]);
+        const t = Date.parse(s);
+        return Number.isFinite(t) ? t : NaN;
+    }
+
+    function status(cls, msg, hideMs = 0) {
+        const el = $('status');
+        el.className = cls;
+        el.textContent = msg;
+        el.style.display = 'block';
+        if (hideMs) setTimeout(() => { el.style.display = 'none'; }, hideMs);
+    }
+
+    function todayStamp() {
+        const d = new Date();
+        return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function nowDateTime() {
+        const d = new Date(), p = n => String(n).padStart(2, '0');
+        return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function route(r) {
+        return S.type === 't2c' ? `${r.kc} (${r.nc}) -> ${r.f || ''} (${r.al})` : `${r.nc} -> ${r.al}`;
+    }
+
+    function checkedDivs() {
+        const box = $('divisiContainer');
+        if (box.classList.contains('hidden')) return null;
+        const cbs = box.querySelectorAll('input[type="checkbox"]');
+        if (!cbs.length) return null;
+        const set = new Set();
+        cbs.forEach(cb => { if (cb.checked) set.add(cb.value); });
+        return set;
+    }
+
+    // === DETEKSI KOLOM OTOMATIS BERDASARKAN HEADER ===
+    const normHdr = (v) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    function detectCols(row0, type) {
+        const mut = type !== 'sas';
+        const entries = Object.entries(row0 || {}).map(([k, v]) => [k, normHdr(v)]);
+        const kb0 = str(row0, mut ? 'J' : 'AF').toLowerCase();
+        const isHeader = kb0 === 'kdbrg' || kb0.includes('kode') ||
+            entries.some(([, h]) => h === 'kdbrg' || h === 'kodebarang' || h === 'nobukti' || h === 'jnstran' || h === 'qtypcs');
+
+        const map = new Map();
+        if (isHeader) {
+            for (const [k, h] of entries) { if (h && !map.has(h)) map.set(h, k); }
+        }
+        const pick = (aliases, fb) => {
+            if (!isHeader) return fb;
+            for (const a of aliases) if (map.has(a)) return map.get(a);
+            return fb;
+        };
+        const pickSub = (exact, sub, fb) => {
+            if (!isHeader) return fb;
+            for (const a of exact) if (map.has(a)) return map.get(a);
+            const hit = entries.find(([, h]) => h.includes(sub));
+            return hit ? hit[0] : fb;
+        };
+
+        if (mut) {
             return {
-                jnstran: "A",
-                nobukti: "B",
-                tgbukti: "C",
-                kdcust: "D",     
-                nmcust: "E",     
-                alamat: "G",     
-                jumlah: "I",
-                kdbrg: "J",
-                nmbrg: "K",
-                qty: "W",
-                bonus: null
+                start: isHeader ? 1 : 0,
+                jt: pick(['jnstran','jenistransaksi'], 'A'),
+                nb: pick(['nobukti'], 'B'),
+                tg: pick(['tgbukti','tglbukti','tglmutasi'], 'C'),
+                kc: 'D', nc: 'E', f: 'F', al: 'G', jm: 'I',
+                kb: pick(['kdbrg','kodebarang'], 'J'),
+                nm: pick(['nmbrg','namabarang'], 'K'),
+                o: 'O', v: 'V',
+                q: pick(['qtypcs','qty'], 'W'),
+                dv: pickSub(['kddivisic','kddivisi'], 'divisi', '')
             };
-        } else {
-            return {
-                jnstran: "C",
-                nobukti: "D",
-                tgbukti: "E",
-                kdcust: "G",
-                nmcust: "H",
-                alamat: "I",
-                jumlah: "Y",
-                kdbrg: "AF",
-                nmbrg: "AG",
-                qty: "AS",
-                bonus: "AT"
-            };
+        }
+        return {
+            start: isHeader ? 1 : 0,
+            jt: pick(['jnstran','jenistransaksi'], 'C'),
+            nb: pick(['nobukti'], 'D'),
+            tg: pick(['tgbukti','tglbukti','tanggal'], 'E'),
+            dv: pickSub(['kddivisic','kddivisi'], 'divisi', ''),
+            kc: pick(['kdcust','kodecustomer'], 'G'),
+            nc: pick(['nmcust','namacustomer'], 'H'),
+            al: pick(['alamatk1','alamatkirim','alamat'], 'I'),
+            jm: pick(['totalinv'], 'Y'),
+            gd: pickSub(['kdgudang'], 'gudang', 'AC'),
+            kb: pick(['kdbrg','kodebarang'], 'AF'),
+            nm: pick(['nmbrg','namabarang'], 'AG'),
+            ah: pick(['hargastd'], 'AH'),
+            an: pick(['qtysat'], 'AN'),
+            ao: pick(['jml'], 'AO'),
+            q:  pick(['qtypcs','qty'], 'AS'),
+            b:  pick(['isbns','isbonus','bonus'], 'AT'),
+            dsc: DSC_META.map(([fb, aliases]) => pick(aliases, fb)),
+            bc: pick(['dsc9rp','disc9rp'], 'BC'),
+            be: pick(['ppnprsku'], 'BE'),
+            bw: pick(['noinvoice'], 'BW'),
+            bx: pick(['nobatch','batch','remark'], 'BX')
+        };
+    }
+
+    // === INGEST & KOMPRESI DATA (Hemat 60-80% RAM & Storage) ===
+    function compactSheet(raw, type) {
+        if (!raw.length) return { rows: [], cols: { ...DEFAULT_SAS_COLS } };
+        const mut = type !== 'sas';
+        const c = detectCols(raw[0], type);
+
+        const out = [];
+        for (let i = c.start; i < raw.length; i++) {
+            const row = raw[i];
+            const nb = str(row, c.nb).toUpperCase();
+            if (!nb) continue;
+
+            const qRaw = str(row, c.q);
+            const q = qRaw === '' ? null : num(qRaw);
+            const dv = c.dv ? str(row, c.dv).toUpperCase() : '';
+
+            if (mut) {
+                const rec = {
+                    jt: str(row, c.jt).toUpperCase(), nb, tg: fmtDate(row[c.tg]),
+                    kc: str(row, c.kc), nc: str(row, c.nc), al: str(row, c.al),
+                    jm: num(row[c.jm]), kb: str(row, c.kb), nm: str(row, c.nm),
+                    o: num(row[c.o]), v: num(row[c.v]), q
+                };
+                if (type === 't2c') rec.f = str(row, c.f);
+                if (dv) rec.dv = dv;
+                out.push(rec);
+            } else {
+                const bRaw = str(row, c.b).toUpperCase();
+                const rec = {
+                    jt: str(row, c.jt).toUpperCase(), nb, tg: fmtDate(row[c.tg]),
+                    kc: str(row, c.kc), nc: str(row, c.nc), al: str(row, c.al),
+                    jm: num(row[c.jm]), kb: str(row, c.kb), nm: str(row, c.nm), q,
+                    ah: num(row[c.ah]), an: num(row[c.an]), ao: num(row[c.ao])
+                };
+                if (bRaw === 'TRUE' || bRaw === '1') rec.b = 1;
+                if (dv) rec.dv = dv;
+                const gd = str(row, c.gd); if (gd) rec.gd = gd;
+                const bc = num(row[c.bc]); if (bc) rec.bc = bc;
+                const be = num(row[c.be]); if (be) rec.be = be;
+                const bw = str(row, c.bw); if (bw) rec.bw = bw;
+                if (nb.startsWith('KAM') || nb.startsWith('KAR')) {
+                    const bx = str(row, c.bx);
+                    if (bx) rec.bx = bx.length > 6 ? bx.slice(-6) : bx;
+                }
+                const d = c.dsc.map(col => num(row[col]));
+                if (d.some(x => x !== 0)) rec.d = d;
+                out.push(rec);
+            }
+        }
+        return { rows: out, cols: c };
+    }
+
+    // Bangun indeks O(1) sekali setelah load/restore
+    function buildIndexes() {
+        S.byNb = new Map();
+        const divs = new Set();
+
+        for (let i = 0; i < S.rows.length; i++) {
+            const r = S.rows[i];
+            let bucket = S.byNb.get(r.nb);
+            if (!bucket) { bucket = []; S.byNb.set(r.nb, bucket); }
+            bucket.push(r);
+            if (r.dv) divs.add(r.dv);
+        }
+        S.divList = Array.from(divs);
+    }
+
+    function matchRow(r, jtFilter, divSet, usePrefix = true) {
+        if (jtFilter !== 'ALL' && r.jt !== jtFilter) return false;
+        if (divSet && !divSet.has(r.dv || '')) return false;
+        if (usePrefix && S.prefix && !r.nb.startsWith(S.prefix)) return false;
+        return true;
+    }
+
+    // === STORAGE ===
+    function saveState() {
+        try {
+            const divs = checkedDivs();
+            sessionStorage.setItem(STORE_KEY, JSON.stringify({
+                rows: S.rows, type: S.type, company: S.company, cols: S.cols,
+                jt: $('jnstranDropdown').value,
+                prefix: S.prefix,
+                divs: divs ? Array.from(divs) : null,
+                exported: Array.from(S.exported.entries())
+            }));
+        } catch (e) {
+            sessionStorage.removeItem(STORE_KEY);
+            console.warn('sessionStorage penuh, sesi lama dibersihkan:', e);
         }
     }
 
-    function toggleAturanKonversi() {
-        const box = document.getElementById('aturanKonversiBox');
-        if (box.style.display === 'none') {
+    function loadState() {
+        try {
+            const raw = sessionStorage.getItem(STORE_KEY);
+            if (!raw) return;
+            const d = JSON.parse(raw);
+            if (!d || !Array.isArray(d.rows) || !d.rows.length) return;
+            S.rows = d.rows;
+            S.type = SRC[d.type] ? d.type : 'sas';
+            S.company = d.company || '';
+            S.prefix = typeof d.prefix === 'string' ? d.prefix : '';
+            S.cols = d.cols ? { ...DEFAULT_SAS_COLS, ...d.cols } : { ...DEFAULT_SAS_COLS };
+            S.exported = new Map();
+            if (Array.isArray(d.exported)) {
+                d.exported.forEach(item => {
+                    if (Array.isArray(item)) S.exported.set(item[0], item[1] || '');
+                    else if (typeof item === 'string') S.exported.set(item, '');
+                });
+            }
+            buildIndexes();
+            if (S.company) {
+                $('mainTitle').innerHTML = `Konverter SAS &rarr; Import Item (${esc(S.company)})`;
+                $('chkIncludePpn').checked = S.company === 'AJI';
+            }
+            lockInputs(S.type);
+            switchTab(S.type);
+            syncJnstranOptions(S.type, d.jt || SRC[S.type].jt);
+            renderDivisi(d.divs);
+            refresh();
+            status('success', 'Data sesi sebelumnya berhasil dimuat.');
+        } catch (e) {
+            console.error('Gagal memuat sesi:', e);
+            sessionStorage.removeItem(STORE_KEY);
+        }
+    }
+
+    function syncJnstranOptions(type, preferred = null) {
+        const cfg = SRC[type] || SRC.sas;
+        const dd = $('jnstranDropdown');
+        const cur = preferred ?? dd.value;
+        dd.innerHTML = cfg.opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+        dd.value = cfg.opts.some(([v]) => v === cur) ? cur : cfg.jt;
+    }
+
+    function lockInputs(active) {
+        Object.entries(SRC).forEach(([k, c]) => {
+            $(c.input).disabled = active ? k !== active : false;
+            const tabBtn = $('btn-tab-' + k);
+            if (tabBtn) tabBtn.classList.toggle('hidden', active === 'sas' && k !== 'sas');
+        });
+    }
+
+    function switchTab(id) {
+        document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+        document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+        if (S.rows.length) syncJnstranOptions(S.type);
+        else syncJnstranOptions(id, (SRC[id] || SRC.sas).jt);
+        renderPreview();
+    }
+
+    function modal(id, open) { $(id).style.display = open ? 'flex' : 'none'; }
+    const isAnyModalOpen = () => ['companyChoiceModal', 'detailModal', 'returCoretanModal'].some(id => $(id).style.display === 'flex');
+
+    function setCompany(c) {
+        S.company = c;
+        modal('companyChoiceModal', false);
+        $('mainTitle').innerHTML = `Konverter SAS &rarr; Import Item (${esc(c)})`;
+        $('chkIncludePpn').checked = c === 'AJI';
+        refresh();
+        if (S.type === 'sas') checkReturCoretan();
+        saveState();
+    }
+
+    function checkReturCoretan() {
+        if (S.type !== 'sas' || !S.rows.length) return;
+        const seen = new Set(), list = [];
+        for (const r of S.rows) {
+            if (!r.bw) continue;
+            const k = r.nb + '|' + r.bw;
+            if (!seen.has(k)) { seen.add(k); list.push(r); }
+        }
+        if (!list.length) return;
+        const c = S.cols || DEFAULT_SAS_COLS;
+        if ($('lblReturCoretanCol')) $('lblReturCoretanCol').textContent = `noinvoice (${c.bw})`;
+        if ($('thReturCoretanNb')) $('thReturCoretanNb').textContent = `No. Bukti Retur (${c.nb})`;
+        if ($('thReturCoretanInv')) $('thReturCoretanInv').textContent = `Nota Asli (${c.bw})`;
+        $('returCoretanModalBody').innerHTML = list.map(r =>
+            `<tr><td class="c"><strong>${esc(r.nb)}</strong></td><td class="c" style="color:#dc3545"><strong>${esc(r.bw)}</strong></td></tr>`
+        ).join('');
+        modal('returCoretanModal', true);
+    }
+
+    // === UPLOAD ===
+    function handleUpload(type, input) {
+        if (!input.files.length) return;
+        const file = input.files[0];
+        if (type === 'sas' && !/\.xlsx$/i.test(file.name || '')) {
+            input.value = '';
+            return status('error', 'Format file SAS tidak didukung! Hanya file .xlsx yang diperbolehkan.');
+        }
+        if (typeof XLSX === 'undefined') return status('error', 'Library Excel masih dimuat, silakan coba lagi sebentar.');
+        const cfg = SRC[type];
+        S.type = type;
+        lockInputs(type);
+        syncJnstranOptions(type, cfg.jt);
+        $('noBuktiInput').value = '';
+        $('summaryBox').style.display = 'none';
+        $('status').style.display = 'none';
+        $('loadingSpinner').style.display = 'block';
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                // Opsi fast-read: lewati formula/style/HTML agar jauh lebih cepat & hemat RAM
+                const wb = XLSX.read(new Uint8Array(e.target.result), {
+                    type: 'array', cellFormula: false, cellHTML: false, cellNF: false, cellStyles: false
+                });
+                const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 'A', defval: '' });
+                const res = compactSheet(raw, type);
+                S.rows = res.rows;
+                S.cols = res.cols;
+                S.exported.clear();
+                S.prefix = '';
+                buildIndexes();
+                renderDivisi();
+                refresh();
+                $('loadingSpinner').style.display = 'none';
+                status('success', `File ${cfg.label} sukses dibaca (${S.rows.length.toLocaleString('id-ID')} baris, Qty kolom ${S.cols.q}).`);
+
+                if (!S.company) modal('companyChoiceModal', true);
+                else {
+                    if (type === 'sas') checkReturCoretan();
+                    saveState();
+                }
+            } catch (err) {
+                console.error(err);
+                $('loadingSpinner').style.display = 'none';
+                if (!S.rows.length) lockInputs(null);
+                status('error', `Gagal membaca file ${cfg.label}! Pastikan file valid.`);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    // === DIVISI, RINGKASAN, AUTOCOMPLETE ===
+    function renderDivisi(saved = null) {
+        const box = $('divisiContainer'), wrap = $('divisiCheckboxes');
+        wrap.innerHTML = '';
+        if (!S.divList.length) return box.classList.add('hidden');
+        box.classList.remove('hidden');
+        S.divList.forEach(dv => {
+            const lbl = document.createElement('label');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox'; cb.value = dv;
+            cb.checked = Array.isArray(saved) ? saved.includes(dv) : true;
+            cb.addEventListener('change', () => { refresh(); saveState(); });
+            lbl.append(cb, document.createTextNode(' ' + dv));
+            wrap.appendChild(lbl);
+        });
+    }
+
+    function refresh() {
+        const jt = $('jnstranDropdown').value;
+        const divs = checkedDivs();
+        const pref = {};
+        const allMatching = [];
+
+        S.byNb.forEach((bucket, nb) => {
+            if (!bucket.some(r => matchRow(r, jt, divs, false))) return;
+            allMatching.push(nb);
+            if (nb.length >= 3) {
+                const p = nb.slice(0, 3);
+                pref[p] = (pref[p] || 0) + 1;
+            }
+        });
+
+        if (S.prefix && !pref[S.prefix]) S.prefix = '';
+        const list = S.prefix ? allMatching.filter(nb => nb.startsWith(S.prefix)) : allMatching;
+
+        S.uniqueNb = list;
+        S.nbIdx = new Map();
+        list.forEach((nb, i) => S.nbIdx.set(nb, i));
+        const entries = Object.entries(pref);
+        const clearBtn = S.prefix ? `<span class="badge badge-clear" data-pref="">Semua (${allMatching.length})</span>` : '';
+        $('summaryGrid').innerHTML = clearBtn + entries.map(([p, c]) =>
+            `<span class="badge${S.prefix === p ? ' active' : ''}" data-pref="${esc(p)}">${esc(p)}: ${c} Nota</span>`
+        ).join('');
+        $('summaryBox').style.display = entries.length ? 'block' : 'none';
+        onNoBuktiInput();
+    }
+
+    function updateNavUi() {
+        const total = S.uniqueNb.length;
+        const bar = $('navBar'), prev = $('btnPrevNota'), next = $('btnNextNota'), btnLog = $('btnExportLog');
+        if (!total) {
+            bar.classList.add('hidden');
+            prev.disabled = true; next.disabled = true;
+            btnLog.classList.add('hidden');
+            return;
+        }
+        const nb = $('noBuktiInput').value.trim().toUpperCase();
+        const idx = S.nbIdx.has(nb) ? S.nbIdx.get(nb) : -1;
+        prev.disabled = idx === 0;
+        next.disabled = idx === total - 1;
+        let done = 0;
+        for (const x of S.uniqueNb) if (S.exported.has(x)) done++;
+        const prefTag = S.prefix ? ` [${S.prefix}]` : '';
+        $('navPosText').textContent = idx >= 0 ? `Nota ${idx + 1} / ${total}${prefTag}` : `Total ${total} nota${prefTag} (klik ▶ untuk mulai)`;
+        $('navExportedText').innerHTML = `Sudah di-export: <strong style="color:${done ? '#28a745' : '#555'}">${done} / ${total}</strong>`;
+        if (S.exported.size > 0) {
+            btnLog.textContent = `Download Log Export (${S.exported.size})`;
+            btnLog.classList.remove('hidden');
+        } else {
+            btnLog.classList.add('hidden');
+        }
+        bar.classList.remove('hidden');
+    }
+
+    function focusNoBuktiQuiet() {
+        const inp = $('noBuktiInput');
+        if (inp && typeof inp.focus === 'function') {
+            S.skipSugFocus = true;
+            inp.focus();
+            S.skipSugFocus = false;
+        }
+    }
+
+    function stepNota(dir) {
+        const total = S.uniqueNb.length;
+        if (!total) return;
+        const nb = $('noBuktiInput').value.trim().toUpperCase();
+        const cur = S.nbIdx.has(nb) ? S.nbIdx.get(nb) : -1;
+        const next = cur < 0 ? (dir > 0 ? 0 : total - 1) : cur + dir;
+        if (next < 0 || next >= total) return;
+        $('noBuktiInput').value = S.uniqueNb[next];
+        $('suggestionBox').style.display = 'none';
+        renderPreview();
+        focusNoBuktiQuiet();
+    }
+
+    function onNoBuktiInput() {
+        if (S.skipSugFocus) return;
+        const kw = $('noBuktiInput').value.trim().toUpperCase();
+        const box = $('suggestionBox');
+        S.focus = -1;
+
+        if (!kw) { box.style.display = 'none'; return renderPreview(); }
+
+        const matches = S.uniqueNb.filter(nb => nb.includes(kw));
+        if (matches.length && !(matches.length === 1 && matches[0] === kw)) {
+            box.innerHTML = matches.slice(0, MAX_SUG)
+                .map(nb => `<div class="sug" data-val="${esc(nb)}"><span>${esc(nb)}</span>${S.exported.has(nb) ? '<span class="sug-done">&#10003; Exported</span>' : ''}</div>`).join('') +
+                (matches.length > MAX_SUG ? `<div class="sug-meta">Menampilkan ${MAX_SUG} dari ${matches.length} nota...</div>` : '');
             box.style.display = 'block';
         } else {
             box.style.display = 'none';
         }
-    }
-
-    function closeReturCoretanModal() {
-        document.getElementById('returCoretanModal').style.display = 'none';
-    }
-
-    function setCompanyChoice(choice) {
-        companyChoice = choice;
-        document.getElementById('companyChoiceModal').style.display = 'none';
-        document.getElementById('mainTitle').innerHTML = "Konverter SAS &rarr; Import Item (" + choice + ")";
-        
-        if (choice === 'AJI') {
-            document.getElementById('chkIncludePpn').checked = true;
-        } else {
-            document.getElementById('chkIncludePpn').checked = false;
-        }
-        
-        handleNoBuktiInput();
-        if(sourceType === 'sas') handleCariRetur();
-        saveToStorage();
-        
-        checkReturCoretan();
-    }
-
-    function checkReturCoretan() {
-        if (globalRawData.length === 0) return;
-        let startRow = 0;
-        const cols = getCols();
-        let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
-        if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-            startRow = 1;
-        }
-
-        let returCoretanList = [];
-        let seenRetur = new Set();
-        for (let i = startRow; i < globalRawData.length; i++) {
-            let row = globalRawData[i];
-            let noInvoiceBW = row["BW"] ? row["BW"].toString().trim() : "";
-            let noBuktiD = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-            if (noInvoiceBW !== "") {
-                let key = noBuktiD + "_" + noInvoiceBW;
-                if (!seenRetur.has(key)) {
-                    seenRetur.add(key);
-                    returCoretanList.push({ nobukti: noBuktiD, notaAsli: noInvoiceBW });
-                }
-            }
-        }
-
-        if (returCoretanList.length > 0) {
-            const tbody = document.getElementById('returCoretanModalBody');
-            tbody.innerHTML = "";
-            returCoretanList.forEach(item => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center; font-weight: bold;">${item.nobukti}</td>
-                    <td style="padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: center; color: #dc3545; font-weight: bold;">${item.notaAsli}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-            document.getElementById('returCoretanModal').style.display = 'flex';
-        }
-    }
-
-    // === F U N G S I   S T O R A G E ===
-    function saveToStorage() {
-        try {
-            sessionStorage.setItem('sas_globalRawData', JSON.stringify(globalRawData));
-            sessionStorage.setItem('sas_uniqueNoBuktiList', JSON.stringify(uniqueNoBuktiList));
-            sessionStorage.setItem('sas_globalColDivisi', globalColDivisi);
-            sessionStorage.setItem('sas_globalColGudang', globalColGudang);
-            sessionStorage.setItem('sas_sourceType', sourceType);
-            sessionStorage.setItem('sas_companyChoice', companyChoice);
-            
-            const checkedDivs = getCheckedDivisi();
-            if (checkedDivs) {
-                sessionStorage.setItem('sas_checkedDivisions', JSON.stringify(checkedDivs));
-            }
-        } catch (e) {
-            console.warn("Ukuran data terlalu besar untuk disimpan otomatis di session storage.");
-        }
-    }
-
-    function loadFromStorage() {
-        try {
-            const raw = sessionStorage.getItem('sas_globalRawData');
-            const noBukti = sessionStorage.getItem('sas_uniqueNoBuktiList');
-            const savedCol = sessionStorage.getItem('sas_globalColDivisi');
-            const savedColGudang = sessionStorage.getItem('sas_globalColGudang');
-            const savedSourceType = sessionStorage.getItem('sas_sourceType');
-            const savedCompanyChoice = sessionStorage.getItem('sas_companyChoice');
-
-            let hasData = false;
-            if (raw) { globalRawData = JSON.parse(raw); hasData = true; }
-            if (noBukti) { uniqueNoBuktiList = JSON.parse(noBukti); }
-            if (savedCol !== null) { globalColDivisi = savedCol; }
-            if (savedColGudang !== null) { globalColGudang = savedColGudang; }
-            if (savedSourceType) { sourceType = savedSourceType; }
-            if (savedCompanyChoice) { 
-                companyChoice = savedCompanyChoice; 
-                document.getElementById('mainTitle').innerHTML = "Konverter SAS &rarr; Import Item (" + companyChoice + ")";
-                if (companyChoice === 'AJI') {
-                    document.getElementById('chkIncludePpn').checked = true;
-                }
-            }
-
-            if (hasData) {
-                if (sourceType === 'trf') {
-                    const fileInput = document.getElementById('fileInput');
-                    if (fileInput) fileInput.disabled = true;
-                    const fileT2cInput = document.getElementById('fileT2cInput');
-                    if (fileT2cInput) fileT2cInput.disabled = true;
-                    switchTab('trf');
-                } else if (sourceType === 't2c') {
-                    const fileInput = document.getElementById('fileInput');
-                    if (fileInput) fileInput.disabled = true;
-                    const fileTrfInput = document.getElementById('fileTrfInput');
-                    if (fileTrfInput) fileTrfInput.disabled = true;
-                    switchTab('t2c');
-                } else {
-                    const fileTrfInput = document.getElementById('fileTrfInput');
-                    if (fileTrfInput) fileTrfInput.disabled = true;
-                    const fileT2cInput = document.getElementById('fileT2cInput');
-                    if (fileT2cInput) fileT2cInput.disabled = true;
-                    switchTab('sas');
-                }
-
-                if (globalRawData.length > 0) {
-                    populateDivisiToggle(globalRawData);
-                    
-                    const savedChecked = sessionStorage.getItem('sas_checkedDivisions');
-                    if (savedChecked) {
-                        const checkedArr = JSON.parse(savedChecked);
-                        const checkboxes = document.querySelectorAll('#divisiCheckboxes input[type="checkbox"]');
-                        checkboxes.forEach(cb => {
-                            cb.checked = checkedArr.includes(cb.value);
-                        });
-                    }
-                    
-                    calculateSummary(globalRawData);
-                }
-                const statusDiv = document.getElementById('status');
-                statusDiv.className = "success";
-                statusDiv.innerText = "Data sesi sebelumnya berhasil dimuat. (Data aman meskipun di-refresh)";
-                statusDiv.style.display = "block";
-                
-                renderPreview();
-            }
-        } catch (e) {
-            console.error("Gagal memuat sesi:", e);
-        }
-    }
-
-    window.addEventListener('load', loadFromStorage);
-
-    function resetData() {
-        if(!confirm("Apakah Anda yakin ingin mereset semua data? Semua file akan dihapus dan kunci tab akan dibuka.")) return;
-        
-        sessionStorage.removeItem('sas_globalRawData');
-        sessionStorage.removeItem('sas_uniqueNoBuktiList');
-        sessionStorage.removeItem('sas_globalColDivisi');
-        sessionStorage.removeItem('sas_globalColGudang');
-        sessionStorage.removeItem('sas_sourceType');
-        sessionStorage.removeItem('sas_companyChoice');
-        sessionStorage.removeItem('sas_checkedDivisions');
-
-        globalRawData = [];
-        uniqueNoBuktiList = [];
-        currentFocusNoBukti = -1;
-        globalColDivisi = "";
-        globalColGudang = "AC";
-        sourceType = "sas";
-        companyChoice = "";
-
-        document.getElementById('mainTitle').innerHTML = "Konverter SAS &rarr; Import Item";
-        document.getElementById('chkIncludePpn').checked = false;
-
-        const fileInput = document.getElementById('fileInput');
-        if (fileInput) { fileInput.value = ""; fileInput.disabled = false; }
-        
-        const fileTrfInput = document.getElementById('fileTrfInput');
-        if (fileTrfInput) { fileTrfInput.value = ""; fileTrfInput.disabled = false; }
-
-        const fileT2cInput = document.getElementById('fileT2cInput');
-        if (fileT2cInput) { fileT2cInput.value = ""; fileT2cInput.disabled = false; }
-        
-        document.getElementById('noBuktiInput').value = "";
-        
-        const searchKdcust = document.getElementById('searchKdcust');
-        if(searchKdcust) searchKdcust.value = "";
-        
-        const tbodyRetur = document.getElementById('returSearchResultBody');
-        if(tbodyRetur) tbodyRetur.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 15px; color: #888;">Silakan ketik Kode/Nama Customer...</td></tr>';
-        
-        document.getElementById('summaryBox').style.display = "none";
-        document.getElementById('previewBox').style.display = "none";
-        
-        document.getElementById('divisiContainer').style.display = "none";
-        document.getElementById('divisiCheckboxes').innerHTML = "";
-        
-        const statusDiv = document.getElementById('status');
-        statusDiv.className = "success";
-        statusDiv.innerText = "Seluruh data berhasil direset dan input file telah terbuka.";
-        statusDiv.style.display = "block";
-        setTimeout(() => { statusDiv.style.display = "none"; }, 3000);
-
         renderPreview();
     }
 
-    function switchTab(tabId) {
-        let tabSas = document.getElementById('tab-sas');
-        let tabTrf = document.getElementById('tab-trf');
-        let tabT2c = document.getElementById('tab-t2c');
-        let tabRetur = document.getElementById('tab-retur');
-        
-        let btnTabSas = document.getElementById('btn-tab-sas');
-        let btnTabTrf = document.getElementById('btn-tab-trf');
-        let btnTabT2c = document.getElementById('btn-tab-t2c');
-        let btnTabRetur = document.getElementById('btn-tab-retur');
-
-        if(tabSas) tabSas.classList.remove('active');
-        if(tabTrf) tabTrf.classList.remove('active');
-        if(tabT2c) tabT2c.classList.remove('active');
-        if(tabRetur) tabRetur.classList.remove('active');
-        
-        if(btnTabSas) btnTabSas.classList.remove('active');
-        if(btnTabTrf) btnTabTrf.classList.remove('active');
-        if(btnTabT2c) btnTabT2c.classList.remove('active');
-        if(btnTabRetur) btnTabRetur.classList.remove('active');
-
-        let targetTab = document.getElementById('tab-' + tabId);
-        let targetBtn = document.getElementById('btn-tab-' + tabId);
-        
-        if(targetTab) targetTab.classList.add('active');
-        if(targetBtn) targetBtn.classList.add('active');
-
-        const sharedControls = document.getElementById('sharedControls');
-        if(tabId === 'retur') {
-            if(sharedControls) sharedControls.style.display = 'none';
-        } else {
-            if(sharedControls) sharedControls.style.display = 'block';
-            renderPreview();
+    function tryEnterExport(e) {
+        if (isAnyModalOpen()) return;
+        const nb = $('noBuktiInput').value.trim().toUpperCase();
+        if (nb && S.byNb.has(nb) && $('previewBox').style.display !== 'none') {
+            e.preventDefault();
+            if (typeof e.stopPropagation === 'function') e.stopPropagation();
+            exportImportItem();
         }
     }
 
-    document.addEventListener('click', function(e) {
-        const sugBox1 = document.getElementById('suggestionBox');
-        if (e.target.id !== 'noBuktiInput' && sugBox1 && !e.target.closest('.suggestion-box') && e.target.id !== 'noBuktiInput') {
-            sugBox1.style.display = 'none';
-        }
-        
-        const modal = document.getElementById('detailModal');
-        if (e.target === modal) {
-            modal.style.display = 'none';
-        }
-        const modalRetur = document.getElementById('returCoretanModal');
-        if (e.target === modalRetur) {
-            modalRetur.style.display = 'none';
-        }
-        const modalCompany = document.getElementById('companyChoiceModal');
-        if (e.target === modalCompany) {
-            // Force user to pick
-        }
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === "Escape" || e.keyCode === 27) {
-            const modal = document.getElementById('detailModal');
-            if (modal && (modal.style.display === 'flex' || modal.style.display === 'block')) {
-                closeDetailModal();
-            }
-            const modalRetur = document.getElementById('returCoretanModal');
-            if (modalRetur && (modalRetur.style.display === 'flex' || modalRetur.style.display === 'block')) {
-                closeReturCoretanModal();
-            }
-        }
-    });
-
-    // === L O G I C   P E N C A R I A N   R E T U R ===
-    function handleCariRetur() {
-        const keyword = document.getElementById('searchKdcust').value.trim().toLowerCase();
-        const tbody = document.getElementById('returSearchResultBody');
-        tbody.innerHTML = "";
-
-        if(keyword.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 15px; color: #888;">Silakan ketik Kode atau Nama Customer...</td></tr>';
-            return;
-        }
-
-        if(globalRawData.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 15px; color: #dc3545;">Data file belum di-upload.</td></tr>';
-            return;
-        }
-
-        const cols = getCols();
-        let startRow = 0;
-        let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
-        if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-            startRow = 1;
-        }
-
-        const seenRetur = new Set();
-        const results = [];
-
-        for (let i = startRow; i < globalRawData.length; i++) {
-            const row = globalRawData[i];
-            let jnstran = row[cols.jnstran] ? row[cols.jnstran].toString().trim().toUpperCase() : "";
-            if (jnstran !== "RTR") continue;
-
-            let kdcust = row[cols.kdcust] ? row[cols.kdcust].toString().trim() : "";
-            let nmcust = row[cols.nmcust] ? row[cols.nmcust].toString().trim() : "";
-            
-            if (kdcust.toLowerCase().includes(keyword) || nmcust.toLowerCase().includes(keyword)) {
-                let noBuktiRetur = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-                let noBuktiAsli = row["BW"] ? row["BW"].toString().trim() : "-";
-                
-                if (!seenRetur.has(noBuktiRetur)) {
-                    seenRetur.add(noBuktiRetur);
-                    results.push({ kdcust, nmcust, noBuktiRetur, noBuktiAsli });
-                }
-            }
-        }
-
-        if(results.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 15px; color: #888;">Tidak ada data retur untuk customer tersebut.</td></tr>';
-            return;
-        }
-
-        results.forEach(res => {
-            const tr = document.createElement('tr');
-            
-            let cursorAsli = res.noBuktiAsli !== "-" ? "cursor: pointer; text-decoration: underline;" : "";
-            let clickAsli = res.noBuktiAsli !== "-" ? `onclick="document.getElementById('noBuktiInput').value='${res.noBuktiAsli}'; showDetailNota();"` : "";
-
-            tr.innerHTML = `
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb;">${res.kdcust}</td>
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb;">${res.nmcust}</td>
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; font-weight: bold; color: #28a745; cursor: pointer; text-decoration: underline;" onclick="document.getElementById('noBuktiInput').value='${res.noBuktiRetur}'; showDetailNota();">${res.noBuktiRetur}</td>
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; color: #dc3545; font-weight: bold; ${cursorAsli}" ${clickAsli}>${res.noBuktiAsli}</td>
-            `;
-            tbody.appendChild(tr);
-        });
-    }
-
-    // === L O G I C   M O D A L   D E T A I L   N O T A ===
-    function showDetailNota() {
-        const noBuktiInput = document.getElementById('noBuktiInput').value.trim().toUpperCase();
-        if (!noBuktiInput) {
-            alert("Silakan ketik atau pilih No Bukti terlebih dahulu.");
-            return;
-        }
-        if (globalRawData.length === 0) {
-            alert("Silakan upload file terlebih dahulu.");
-            return;
-        }
-
-        const cols = getCols();
-        const tbody = document.getElementById('detailModalBody');
-        tbody.innerHTML = "";
-        let found = false;
-
-        let startRow = 0;
-        let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
-        if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-            startRow = 1;
-        }
-
-        let isKamKar = noBuktiInput.startsWith("KAM") || noBuktiInput.startsWith("KAR");
-
-        let headHtml = ``;
-        let modalKdCust = "";
-        let modalNmCust = "";
-        let modalKdDivisi = "";
-        let modalTgBukti = ""; 
-        let modalKdGudang = ""; 
-        let noInvoiceVal = "";
-        
-        let totalQty = 0;
-        let totalJumlah = 0;
-        let totalPpn = 0;
-        let totalDiscTambahan = 0;
-
-        const headRow = document.getElementById('detailModalHeadRow');
-
-        if (sourceType === 'trf' || sourceType === 't2c') {
-            headHtml = `
-                <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0;">Kode Barang (J)</th>
-                <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0;">Nama Barang (K)</th>
-                <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right;">Qty Pcs (W)</th>
-                <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right;">Harga Sat (O)</th>
-                <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right; min-width: 130px;">Jumlah Rp (V)</th>
-            `;
-            headRow.innerHTML = headHtml;
-
-            for (let i = startRow; i < globalRawData.length; i++) {
-                const row = globalRawData[i];
-                let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-
-                if (noBuktiRow === noBuktiInput) {
-                    if (!found) {
-                        modalKdCust = row[cols.kdcust] ? row[cols.kdcust].toString().trim() : "";
-                        modalNmCust = row[cols.nmcust] ? row[cols.nmcust].toString().trim() : "";
-                        modalKdDivisi = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim() : "";
-                        modalTgBukti = row[cols.tgbukti] ? row[cols.tgbukti].toString().trim() : "";
-                        
-                        if (sourceType === 't2c') {
-                            let grp1 = row["D"] ? row["D"].toString().trim() : "";
-                            let g1 = row["E"] ? row["E"].toString().trim() : ""; 
-                            let grp2 = row["F"] ? row["F"].toString().trim() : "";
-                            let g2 = row["G"] ? row["G"].toString().trim() : ""; 
-                            noInvoiceVal = `${grp1} (${g1}) -> ${grp2} (${g2})`; 
-                        } else {
-                            let g1 = row["E"] ? row["E"].toString().trim() : ""; 
-                            let g2 = row["G"] ? row["G"].toString().trim() : ""; 
-                            noInvoiceVal = `${g1} -> ${g2}`; 
-                        }
-                    }
-                    found = true;
-                    
-                    let kdbrg = row[cols.kdbrg] ? row[cols.kdbrg].toString().trim() : "";
-                    let nmbrg = row[cols.nmbrg] ? row[cols.nmbrg].toString().trim() : "";
-                    let qtyPcs = row[cols.qty] ? parseFloat(row[cols.qty].toString().trim().replace(/,/g, '')) : 0;
-                    if (isNaN(qtyPcs)) qtyPcs = 0;
-                    
-                    let hrgSat = row["O"] ? parseFloat(row["O"].toString().trim().replace(/,/g, '')) : 0;
-                    if (isNaN(hrgSat)) hrgSat = 0;
-                    
-                    let jumRp = row["V"] ? parseFloat(row["V"].toString().trim().replace(/,/g, '')) : 0;
-                    if (isNaN(jumRp)) jumRp = 0;
-                    
-                    totalQty += qtyPcs;
-                    totalJumlah += jumRp;
-                    
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;">${kdbrg}</td>
-                        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;">${nmbrg}</td>
-                        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">${qtyPcs.toLocaleString('id-ID')}</td>
-                        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">Rp ${hrgSat.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                        <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${jumRp.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                    `;
-                    tbody.appendChild(tr);
-                }
-            }
-
-            if (!found) {
-                alert("Data detail nota tidak ditemukan untuk No Bukti tersebut.");
+    function onNoBuktiKey(e) {
+        const box = $('suggestionBox');
+        const sugOpen = box.style.display === 'block';
+        const items = sugOpen ? box.querySelectorAll('.sug') : [];
+        if (sugOpen && items.length) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                S.focus = (S.focus + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
+                items.forEach((el, i) => el.classList.toggle('act', i === S.focus));
+                items[S.focus].scrollIntoView({ block: 'nearest' });
                 return;
             }
-
-            const tfootTr = document.createElement('tr');
-            tfootTr.style.fontWeight = "bold";
-            tfootTr.style.backgroundColor = "#f3f4f6";
-            tfootTr.innerHTML = `
-                <td colspan="2" style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">TOTAL KESELURUHAN:</td>
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">${totalQty.toLocaleString('id-ID')}</td>
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;"></td>
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${totalJumlah.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-            `;
-            tbody.appendChild(tfootTr);
-            
-            let judulTipe = sourceType === 'trf' ? "Transfer Antar Gudang" : "Transfer Antar Cabang";
-            document.getElementById('detailModalNoBukti').innerText = noBuktiInput;
-            document.getElementById('detailModalSubInfo').innerHTML = `<strong>Tipe:</strong> ${judulTipe} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${modalTgBukti} &nbsp;|&nbsp; <strong>Mutasi:</strong> ${noInvoiceVal}`;
-            document.getElementById('detailModal').style.display = 'flex';
-            
-            return;
-        }
-
-        // Logic for SAS
-        const dscColsMapping = [
-            { key: "AU", label: "Dsc1Rp (AU)" },
-            { key: "AV", label: "Dsc2Rp (AV)" },
-            { key: "AW", label: "Dsc3Rp (AW)" },
-            { key: "AX", label: "Dsc4Rp (AX)" },
-            { key: "AY", label: "Dsc5Rp (AY)" },
-            { key: "AZ", label: "Disc1 (AZ)" }, 
-            { key: "BA", label: "Disc2 (BA)" },
-            { key: "BB", label: "Dsc8Rp (BB)" }
-        ];
-
-        const activeDscCols = [];
-        dscColsMapping.forEach(col => {
-            let columnHasData = false;
-            for (let i = startRow; i < globalRawData.length; i++) {
-                const row = globalRawData[i];
-                let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-                if (noBuktiRow === noBuktiInput) {
-                    let val = row[col.key] ? parseFloat(row[col.key].toString().trim().replace(/,/g, '')) : 0;
-                    if (!isNaN(val) && val !== 0) {
-                        columnHasData = true;
-                        break;
-                    }
-                }
-            }
-            if (columnHasData) {
-                activeDscCols.push(col);
-            }
-        });
-
-        let showHargaLsn = document.getElementById('chkShowHargaLsn') && document.getElementById('chkShowHargaLsn').checked;
-        headHtml = `
-            <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0;">Kode Barang (AF)</th>
-            <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0;">Nama Barang (AG)</th>
-        `;
-        if (isKamKar) {
-            headHtml += `<th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0;">No Batch (BX)</th>`;
-        }
-        headHtml += `
-            <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right;">Qty Pcs (AS)</th>
-            <th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right;">Harga Std / PCS (AH)</th> 
-        `;
-        if (showHargaLsn) {
-            headHtml += `<th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right;">Harga Std / LSN (AO)</th>`;
-        }
-        
-        activeDscCols.forEach(col => {
-            let pctLabel = "";
-            let extraStylePct = "";
-            let extraStyleRp = "";
-            if (col.key === "AZ") {
-                pctLabel = "Disc1 % (AZ)";
-                extraStylePct = " min-width: 90px;";
-                extraStyleRp = " min-width: 120px;";
-            } else if (col.key === "BA") {
-                pctLabel = "Disc2 % (BA)";
-                extraStylePct = " min-width: 90px;";
-                extraStyleRp = " min-width: 120px;";
-            } else {
-                pctLabel = `Dsc % (${col.key})`; 
-            }
-            headHtml += `<th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right;${extraStylePct}">${pctLabel}</th>`;
-            headHtml += `<th style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right;${extraStyleRp}">${col.label}</th>`;
-        });
-        
-        headHtml += `<th style="padding: 8px; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; text-align: right; min-width: 130px;">Jumlah</th>`;
-        headRow.innerHTML = headHtml;
-
-        const dscTotalsObj = {};
-        activeDscCols.forEach(col => {
-            dscTotalsObj[col.key] = 0;
-        });
-
-        for (let i = startRow; i < globalRawData.length; i++) {
-            const row = globalRawData[i];
-            let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-
-            if (noBuktiRow === noBuktiInput) {
-                if (!found) {
-                    modalKdCust = row[cols.kdcust] ? row[cols.kdcust].toString().trim() : "";
-                    modalNmCust = row[cols.nmcust] ? row[cols.nmcust].toString().trim() : "";
-                    modalKdDivisi = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim() : "";
-                    modalTgBukti = row[cols.tgbukti] ? row[cols.tgbukti].toString().trim() : "";
-                    
-                    if (row[globalColGudang] !== undefined && row[globalColGudang] !== "") {
-                        modalKdGudang = row[globalColGudang].toString().trim();
-                    }
-                }
-                found = true;
-                
-                let jnstranRow = row[cols.jnstran] ? row[cols.jnstran].toString().trim().toUpperCase() : "";
-                let kdbrg = row[cols.kdbrg] ? row[cols.kdbrg].toString().trim() : "";
-                let nmbrg = row[cols.nmbrg] ? row[cols.nmbrg].toString().trim() : "";
-                
-                let qtyPcsStr = row[cols.qty] ? row[cols.qty].toString().trim().replace(/,/g, '') : "0";
-                let qtyPcs = parseFloat(qtyPcsStr);
-                if (isNaN(qtyPcs)) qtyPcs = 0;
-                
-                let bonusRaw = row[cols.bonus] ? row[cols.bonus].toString().trim().toUpperCase() : "";
-                let isBonus = (bonusRaw === "TRUE" || bonusRaw === "1");
-
-                let hargaStdRaw = row["AH"] ? parseFloat(row["AH"].toString().trim().replace(/,/g, '')) : 0;
-                let hargaStdDivided = !isNaN(hargaStdRaw) ? hargaStdRaw / 12 : 0;
-
-                // --- CUSTOM LOGIC AJI ---
-                if (companyChoice === 'AJI' && sourceType === 'sas') {
-                    let valAO = row["AO"] ? parseFloat(row["AO"].toString().trim().replace(/,/g, '')) : 0;
-                    let valAN = row["AN"] ? parseFloat(row["AN"].toString().trim().replace(/,/g, '')) : 1;
-                    if (isNaN(valAO)) valAO = 0;
-                    if (isNaN(valAN) || valAN === 0) valAN = 1;
-                    hargaStdDivided = valAO / valAN;
-                }
-                // ------------------------
-                
-                let hargaAO = row["AO"] ? parseFloat(row["AO"].toString().trim().replace(/,/g, '')) : 0;
-                if (isNaN(hargaAO)) hargaAO = 0;
-
-                let ppnRaw = row["BE"] ? parseFloat(row["BE"].toString().trim().replace(/,/g, '')) : 0;
-                if (isNaN(ppnRaw)) ppnRaw = 0;
-
-                let bcRaw = row["BC"] ? parseFloat(row["BC"].toString().trim().replace(/,/g, '')) : 0;
-                if (isNaN(bcRaw)) bcRaw = 0;
-
-                if (isBonus) {
-                    hargaStdDivided = 0;
-                    hargaAO = 0;
-                    ppnRaw = 0;
-                    bcRaw = 0;
-                }
-
-                let isRTR = (jnstranRow === "RTR");
-                let rowDscSubtractions = 0;
-                let dscCellsHtml = "";
-                let currentBase = hargaAO; 
-                
-                activeDscCols.forEach(col => {
-                    let dscVal = row[col.key] ? parseFloat(row[col.key].toString().trim().replace(/,/g, '')) : 0;
-                    if (isNaN(dscVal)) dscVal = 0;
-                    
-                    if (isBonus) dscVal = 0;
-
-                    let dscValForTotal = isRTR ? -Math.abs(dscVal) : dscVal;
-                    dscTotalsObj[col.key] += dscValForTotal;
-                    rowDscSubtractions += dscVal;
-                    
-                    let dscPctDisplay = "0";
-                    if (currentBase !== 0 && dscVal > 0) {
-                        let rawPct = (dscVal / currentBase) * 100;
-                        if (col.key === "BA") {
-                            let roundedPct = Math.round(rawPct * 4) / 4; 
-                            dscPctDisplay = (roundedPct % 1 === 0) ? roundedPct.toString() : roundedPct.toFixed(2).replace('.', ',');
-                        } else {
-                            let roundedPct = Math.round(rawPct * 2) / 2; 
-                            dscPctDisplay = (roundedPct % 1 === 0) ? roundedPct.toString() : roundedPct.toFixed(2).replace('.', ',');
-                        }
-                    }
-                    
-                    currentBase -= dscVal;
-                    
-                    let displayDscVal = isRTR ? -Math.abs(dscVal) : dscVal;
-                    dscCellsHtml += `<td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">${dscPctDisplay}%</td>`;
-                    dscCellsHtml += `<td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">Rp ${displayDscVal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>`;
-                });
-
-                let batchCellHtml = "";
-                if (isKamKar) {
-                    let batchRaw = row["BX"] ? row["BX"].toString().trim() : "";
-                    let batchVal = batchRaw.length > 6 ? batchRaw.substring(batchRaw.length - 6) : batchRaw;
-                    batchCellHtml = `<td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;">${batchVal}</td>`;
-                }
-
-                let jumlahRow = (qtyPcs * hargaStdDivided) - rowDscSubtractions;
-
-                let displayHargaStd = isRTR ? -Math.abs(hargaStdDivided) : hargaStdDivided;
-                let displayHargaAO = isRTR ? -Math.abs(hargaAO) : hargaAO;
-                let displayJumlahRow = isRTR ? -Math.abs(jumlahRow) : jumlahRow;
-                let displayPpnRaw = isRTR ? -Math.abs(ppnRaw) : ppnRaw;
-                let displayBcRaw = isRTR ? -Math.abs(bcRaw) : bcRaw;
-
-                totalQty += qtyPcs;
-                totalJumlah += displayJumlahRow;
-                totalPpn += displayPpnRaw;
-                totalDiscTambahan += displayBcRaw;
-                
-                let formattedPrice = displayHargaStd.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                let formattedJumlah = displayJumlahRow.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-                let lsnCellHtml = "";
-                if (showHargaLsn) {
-                    lsnCellHtml = `<td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">Rp ${displayHargaAO.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>`;
-                }
-
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;">${kdbrg}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;">${nmbrg}</td>
-                    ${batchCellHtml}
-                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">${qtyPcs.toLocaleString('id-ID')}</td>
-                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">Rp ${formattedPrice}</td>
-                    ${lsnCellHtml}
-                    ${dscCellsHtml}
-                    <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${formattedJumlah}</td>
-                `;
-                tbody.appendChild(tr);
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (typeof e.stopPropagation === 'function') e.stopPropagation();
+                (items[S.focus >= 0 ? S.focus : 0]).click();
+                return;
             }
         }
-
-        if (!found) {
-            alert("Data detail nota tidak ditemukan untuk No Bukti tersebut.");
-            return;
-        }
-
-        let footerDscCellsHtml = "";
-        activeDscCols.forEach(col => {
-            footerDscCellsHtml += `<td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;"></td>`; 
-            footerDscCellsHtml += `<td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">Rp ${dscTotalsObj[col.key].toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>`;
-        });
-
-        let totalLabelColspan = isKamKar ? 3 : 2;
-        let lsnEmptyCell = showHargaLsn ? `<td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;"></td>` : "";
-
-        const tfootTr = document.createElement('tr');
-        tfootTr.style.fontWeight = "bold";
-        tfootTr.style.backgroundColor = "#f3f4f6";
-        tfootTr.innerHTML = `
-            <td colspan="${totalLabelColspan}" style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">TOTAL KESELURUHAN:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">${totalQty.toLocaleString('id-ID')}</td>
-            <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;"></td>
-            ${lsnEmptyCell}
-            ${footerDscCellsHtml}
-            <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${totalJumlah.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-        `;
-        tbody.appendChild(tfootTr);
-
-        let colspanVal = (isKamKar ? 3 : 2) + (showHargaLsn ? 3 : 2) + (activeDscCols.length * 2);
-
-        let isPpnRemoved = document.getElementById('chkIncludePpn') && document.getElementById('chkIncludePpn').checked;
-        if (isPpnRemoved) {
-            totalPpn = 0;
-        }
-
-        if (!isPpnRemoved) {
-            const ppnTr = document.createElement('tr');
-            ppnTr.style.fontWeight = "bold";
-            ppnTr.style.backgroundColor = "#f3f4f6";
-            ppnTr.innerHTML = `
-                <td colspan="${colspanVal}" style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">PPN 11% (Kolom BE):</td>
-                <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${totalPpn.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-            `;
-            tbody.appendChild(ppnTr);
-        }
-
-        const discTambahanTr = document.createElement('tr');
-        discTambahanTr.style.fontWeight = "bold";
-        discTambahanTr.style.backgroundColor = "#f3f4f6";
-        discTambahanTr.innerHTML = `
-            <td colspan="${colspanVal}" style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">Disc4:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${totalDiscTambahan.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-        `;
-        tbody.appendChild(discTambahanTr);
-
-        const grandTotalTr = document.createElement('tr');
-        grandTotalTr.style.fontWeight = "bold";
-        grandTotalTr.style.backgroundColor = "#e8f4fd";
-        let grandTotal = totalJumlah + totalPpn - totalDiscTambahan;
-        grandTotalTr.innerHTML = `
-            <td colspan="${colspanVal}" style="padding: 8px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb; text-align: right;">GRAND TOTAL:</td>
-            <td style="padding: 8px; border-bottom: 1px solid #e5e7eb; text-align: right;">Rp ${grandTotal.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-        `;
-        grandTotalTr.id = "detailModalGrandTotalRow";
-        tbody.appendChild(grandTotalTr);
-
-        document.getElementById('detailModalNoBukti').innerText = noBuktiInput;
-        document.getElementById('detailModalSubInfo').innerHTML = `<strong>Tanggal:</strong> ${modalTgBukti} &nbsp;|&nbsp; <strong>Kode Gudang:</strong> ${modalKdGudang} &nbsp;|&nbsp; <strong>Customer:</strong> ${modalKdCust} - ${modalNmCust} &nbsp;|&nbsp; <strong>Divisi:</strong> ${modalKdDivisi}`;
-        document.getElementById('detailModal').style.display = 'flex';
+        if (e.key === 'Enter') tryEnterExport(e);
     }
 
-    function closeDetailModal() {
-        document.getElementById('detailModal').style.display = 'none';
-    }
-
-    // === L O G I C   F I L T E R   D I V I S I ===
-    function populateDivisiToggle(data) {
-        const divisiContainer = document.getElementById('divisiContainer');
-        const divisiCheckboxes = document.getElementById('divisiCheckboxes');
-        divisiCheckboxes.innerHTML = "";
-        globalColDivisi = "";
-        globalColGudang = "AC";
-
-        if (data.length === 0) {
-            divisiContainer.style.display = "none";
-            return;
-        }
-
-        const cols = getCols();
-        let startRow = 0;
-        let cekAF = data[0][cols.kdbrg] ? data[0][cols.kdbrg].toString().toLowerCase() : "";
-        if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-            startRow = 1;
-        }
-
-        for (let key in data[0]) {
-            let val = data[0][key] ? data[0][key].toString().toLowerCase().replace(/\s/g, '') : "";
-            if (val === "kddivisi" || val === "kddivisic" || val.includes("divisi")) {
-                globalColDivisi = key;
-            }
-            if (val === "kdgudang" || val.includes("gudang")) {
-                globalColGudang = key;
-            }
-        }
-
-        if (!globalColDivisi) {
-            divisiContainer.style.display = "none";
-            return;
-        }
-
-        const uniqueDivisi = new Set();
-        for (let i = startRow; i < data.length; i++) {
-            const row = data[i];
-            let divVal = row[globalColDivisi] ? row[globalColDivisi].toString().trim().toUpperCase() : "";
-            if (divVal !== "") {
-                uniqueDivisi.add(divVal);
-            }
-        }
-
-        if (uniqueDivisi.size > 0) {
-            divisiContainer.style.display = "block";
-            uniqueDivisi.forEach(divVal => {
-                const lbl = document.createElement('label');
-                lbl.innerHTML = `<input type="checkbox" value="${divVal}" checked onchange="handleDivisiChange()"> ${divVal}`;
-                divisiCheckboxes.appendChild(lbl);
-            });
-        } else {
-            divisiContainer.style.display = "none";
-        }
-    }
-
-    function handleDivisiChange() {
-        if(globalRawData.length > 0) {
-            calculateSummary(globalRawData);
-            populateSuggestions(globalRawData);
-            handleNoBuktiInput();
-            saveToStorage();
-        }
-    }
-
-    function getCheckedDivisi() {
-        const container = document.getElementById('divisiContainer');
-        if (container.style.display === "none") return null;
-        
-        const checkboxes = document.querySelectorAll('#divisiCheckboxes input[type="checkbox"]');
-        if (checkboxes.length === 0) return null;
-        
-        const checked = [];
-        for(let i=0; i<checkboxes.length; i++) {
-            if(checkboxes[i].checked) checked.push(checkboxes[i].value);
-        }
-        return checked;
-    }
-
-    function handleNoBuktiKeyDown(e) {
-        const suggestionBox = document.getElementById('suggestionBox');
-        
-        if (suggestionBox.style.display === 'none' || suggestionBox.innerHTML === '') {
-            return;
-        }
-        
-        let items = suggestionBox.getElementsByClassName('suggestion-item');
-        if (!items || items.length === 0) return;
-
-        if (e.keyCode === 40) { // Panah Bawah
-            currentFocusNoBukti++;
-            addActiveSuggestionNoBukti(items, currentFocusNoBukti);
-            e.preventDefault();
-        } else if (e.keyCode === 38) { // Panah Atas
-            currentFocusNoBukti--;
-            addActiveSuggestionNoBukti(items, currentFocusNoBukti);
-            e.preventDefault();
-        } else if (e.keyCode === 13) { // Enter
-            e.preventDefault();
-            if (currentFocusNoBukti > -1) {
-                items[currentFocusNoBukti].click();
-            } else if (items.length > 0) {
-                items[0].click();
-            }
-        }
-    }
-
-    function addActiveSuggestionNoBukti(items, index) {
-        removeActiveSuggestionNoBukti(items);
-        if (index >= items.length) currentFocusNoBukti = 0;
-        if (index < 0) currentFocusNoBukti = (items.length - 1);
-        items[currentFocusNoBukti].classList.add("suggestion-active");
-        items[currentFocusNoBukti].scrollIntoView({ block: "nearest" });
-    }
-
-    function removeActiveSuggestionNoBukti(items) {
-        for (let i = 0; i < items.length; i++) {
-            items[i].classList.remove("suggestion-active");
-        }
-    }
-
-    // === L O G I C   F I L E   S A S   U T A M A ===
-    function handleFileSelect(input) {
-        const statusDiv = document.getElementById('status');
-        const spinner = document.getElementById('loadingSpinner');
-        const summaryBox = document.getElementById('summaryBox');
-        
-        if (!input.files.length) return;
-        
-        sourceType = 'sas';
-        const fileTrfInput = document.getElementById('fileTrfInput');
-        if (fileTrfInput) fileTrfInput.disabled = true;
-        const fileT2cInput = document.getElementById('fileT2cInput');
-        if (fileT2cInput) fileT2cInput.disabled = true;
-
-        summaryBox.style.display = "none";
-        statusDiv.style.display = "none";
-        spinner.style.display = "block";
-
-        const file = input.files[0];
-        const reader = new FileReader();
-
-        reader.onload = function(e) {
-            try {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, {type: 'array'});
-                const firstSheetName = workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[firstSheetName];
-                
-                globalRawData = XLSX.utils.sheet_to_json(worksheet, { header: "A", defval: "" });
-
-                populateDivisiToggle(globalRawData); 
-                calculateSummary(globalRawData);
-                populateSuggestions(globalRawData);
-
-                spinner.style.display = "none";
-                statusDiv.className = "success";
-                statusDiv.innerText = "File SAS sukses dibaca! Ringkasan dokumen telah dimuat di bawah.";
-                statusDiv.style.display = "block";
-
-                if (!companyChoice) {
-                    document.getElementById('companyChoiceModal').style.display = 'flex';
-                } else {
-                    handleNoBuktiInput();
-                    if(sourceType === 'sas') handleCariRetur();
-                    saveToStorage(); 
-                    checkReturCoretan();
-                }
-
-            } catch (error) {
-                console.error(error);
-                spinner.style.display = "none";
-                statusDiv.className = "error";
-                statusDiv.innerText = "Gagal membaca file SAS! Pastikan file tidak rusak.";
-                statusDiv.style.display = "block";
-            }
-        };
-
-        reader.readAsArrayBuffer(file);
-    }
-
-    function handleFileTrfSelect(input) {
-        const statusDiv = document.getElementById('status');
-        const spinner = document.getElementById('loadingSpinner');
-        const summaryBox = document.getElementById('summaryBox');
-        
-        if (!input.files.length) return;
-
-        sourceType = 'trf';
-        const fileInput = document.getElementById('fileInput');
-        if (fileInput) fileInput.disabled = true;
-        const fileT2cInput = document.getElementById('fileT2cInput');
-        if (fileT2cInput) fileT2cInput.disabled = true;
-        
-        document.getElementById('jnstranDropdown').value = "TRF";
-
-        summaryBox.style.display = "none";
-        statusDiv.style.display = "none";
-        spinner.style.display = "block";
-
-        const file = input.files[0];
-        const reader = new FileReader();
-
-        reader.onload = function(e) {
-            try {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, {type: 'array'});
-                const firstSheetName = workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[firstSheetName];
-                
-                globalRawData = XLSX.utils.sheet_to_json(worksheet, { header: "A", defval: "" });
-
-                populateDivisiToggle(globalRawData); 
-                calculateSummary(globalRawData);
-                populateSuggestions(globalRawData);
-
-                spinner.style.display = "none";
-                statusDiv.className = "success";
-                statusDiv.innerText = "File Transfer Antar Gudang sukses dibaca! Ringkasan dokumen telah dimuat.";
-                statusDiv.style.display = "block";
-
-                if (!companyChoice) {
-                    document.getElementById('companyChoiceModal').style.display = 'flex';
-                } else {
-                    handleNoBuktiInput();
-                    saveToStorage(); 
-                }
-
-            } catch (error) {
-                console.error(error);
-                spinner.style.display = "none";
-                statusDiv.className = "error";
-                statusDiv.innerText = "Gagal membaca file TRF! Pastikan file tidak rusak.";
-                statusDiv.style.display = "block";
-            }
-        };
-
-        reader.readAsArrayBuffer(file);
-    }
-
-    function handleFileT2cSelect(input) {
-        const statusDiv = document.getElementById('status');
-        const spinner = document.getElementById('loadingSpinner');
-        const summaryBox = document.getElementById('summaryBox');
-        
-        if (!input.files.length) return;
-
-        sourceType = 't2c';
-        const fileInput = document.getElementById('fileInput');
-        if (fileInput) fileInput.disabled = true;
-        const fileTrfInput = document.getElementById('fileTrfInput');
-        if (fileTrfInput) fileTrfInput.disabled = true;
-        
-        document.getElementById('jnstranDropdown').value = "T2C";
-
-        summaryBox.style.display = "none";
-        statusDiv.style.display = "none";
-        spinner.style.display = "block";
-
-        const file = input.files[0];
-        const reader = new FileReader();
-
-        reader.onload = function(e) {
-            try {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, {type: 'array'});
-                const firstSheetName = workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[firstSheetName];
-                
-                globalRawData = XLSX.utils.sheet_to_json(worksheet, { header: "A", defval: "" });
-
-                populateDivisiToggle(globalRawData); 
-                calculateSummary(globalRawData);
-                populateSuggestions(globalRawData);
-
-                spinner.style.display = "none";
-                statusDiv.className = "success";
-                statusDiv.innerText = "File Transfer Antar Cabang sukses dibaca! Ringkasan dokumen telah dimuat.";
-                statusDiv.style.display = "block";
-
-                if (!companyChoice) {
-                    document.getElementById('companyChoiceModal').style.display = 'flex';
-                } else {
-                    handleNoBuktiInput();
-                    saveToStorage(); 
-                }
-
-            } catch (error) {
-                console.error(error);
-                spinner.style.display = "none";
-                statusDiv.className = "error";
-                statusDiv.innerText = "Gagal membaca file T2C! Pastikan file tidak rusak.";
-                statusDiv.style.display = "block";
-            }
-        };
-
-        reader.readAsArrayBuffer(file);
-    }
-
-    function calculateSummary(data) {
-        const summaryGrid = document.getElementById('summaryGrid');
-        const summaryBox = document.getElementById('summaryBox');
-        const cols = getCols();
-        
-        let startRow = 0;
-        if (data.length > 0) {
-            let cekAF = data[0][cols.kdbrg] ? data[0][cols.kdbrg].toString().toLowerCase() : "";
-            if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-                startRow = 1; 
-            }
-        }
-
-        const prefixMap = {};
-        const checkedDivs = getCheckedDivisi();
-
-        for (let i = startRow; i < data.length; i++) {
-            const row = data[i];
-            let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-            if (!noBuktiRow) continue;
-
-            let divValue = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim().toUpperCase() : "";
-            if (checkedDivs && !checkedDivs.includes(divValue)) continue;
-
-            let prefix = noBuktiRow.substring(0, 3);
-            if (prefix.length === 3) {
-                if (!prefixMap[prefix]) {
-                    prefixMap[prefix] = new Set();
-                }
-                prefixMap[prefix].add(noBuktiRow);
-            }
-        }
-
-        summaryGrid.innerHTML = "";
-        let hasData = false;
-
-        for (let prefix in prefixMap) {
-            let totalNota = prefixMap[prefix].size;
-            if (totalNota > 0) {
-                hasData = true;
-                const itemSpan = document.createElement('span');
-                itemSpan.className = 'summary-item';
-                itemSpan.innerText = `${prefix}: ${totalNota} Nota`;
-                summaryGrid.appendChild(itemSpan);
-            }
-        }
-
-        if (hasData) {
-            summaryBox.style.display = "block";
-        } else {
-            summaryBox.style.display = "none";
-        }
-    }
-
-    function populateSuggestions(data) {
-        const cols = getCols();
-        let startRow = 0;
-        if (data.length > 0) {
-            let cekAF = data[0][cols.kdbrg] ? data[0][cols.kdbrg].toString().toLowerCase() : "";
-            if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-                startRow = 1; 
-            }
-        }
-
-        const checkedDivs = getCheckedDivisi();
-        const uniqueNoBukti = new Set();
-
-        for (let i = startRow; i < data.length; i++) {
-            const row = data[i];
-            let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-            if (noBuktiRow !== "") {
-                let divValue = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim().toUpperCase() : "";
-                if (checkedDivs && !checkedDivs.includes(divValue)) continue;
-                
-                uniqueNoBukti.add(noBuktiRow);
-            }
-        }
-
-        uniqueNoBuktiList = Array.from(uniqueNoBukti);
-    }
-
-    function handleNoBuktiInput() {
-        const noBuktiInput = document.getElementById('noBuktiInput').value.trim().toUpperCase();
-        const suggestionBox = document.getElementById('suggestionBox');
-
-        currentFocusNoBukti = -1; 
-
-        if (noBuktiInput.length > 0) {
-            const filtered = uniqueNoBuktiList.filter(nb => nb.includes(noBuktiInput));
-            
-            if (filtered.length > 0 && !(filtered.length === 1 && filtered[0] === noBuktiInput)) {
-                suggestionBox.innerHTML = "";
-                filtered.forEach(nb => {
-                    const div = document.createElement('div');
-                    div.className = 'suggestion-item';
-                    div.innerText = nb;
-                    div.onclick = function() {
-                        document.getElementById('noBuktiInput').value = nb;
-                        suggestionBox.style.display = 'none';
-                        renderPreview(); 
-                    };
-                    suggestionBox.appendChild(div);
-                });
-                suggestionBox.style.display = 'block';
-            } else {
-                suggestionBox.style.display = 'none';
-            }
-        } else {
-            suggestionBox.style.display = 'none';
-        }
-
-        renderPreview();
-    }
-
+    // === PREVIEW O(1) ===
     function renderPreview() {
-        const noBuktiInput = document.getElementById('noBuktiInput').value.trim().toUpperCase();
-        const jnstranFilter = document.getElementById('jnstranDropdown').value;
-        const previewBox = document.getElementById('previewBox');
-        const previewBody = document.getElementById('previewBody');
-        const lblNoBukti = document.getElementById('lblNoBukti');
-        const previewFooter = document.getElementById('previewFooter'); 
-        const lblPreviewNoInvoice = document.getElementById('lblPreviewNoInvoice');
-        const lblPreviewGudang = document.getElementById('lblPreviewGudang'); 
+        updateNavUi();
+        const nb = $('noBuktiInput').value.trim().toUpperCase();
+        const box = $('previewBox'), body = $('previewBody');
+        const lblInv = $('lblPreviewNoInvoice'), lblGdg = $('lblPreviewGudang');
+        const badgeExp = $('lblExportedBadge');
 
-        previewBody.innerHTML = "";
-        let rowCount = 0;
-        let invoiceTotal = 0; 
-        let noInvoiceVal = "";
-        let kdGudangVal = ""; 
-        let isRTR = false;
-
-        const cols = getCols();
-
-        if (globalRawData.length > 0 && noBuktiInput !== "") {
-            let startRow = 0;
-            let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
-            if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-                startRow = 1;
-            }
-
-            const checkedDivs = getCheckedDivisi();
-
-            for (let i = startRow; i < globalRawData.length; i++) {
-                const row = globalRawData[i];
-                let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-                let jnstranRow = row[cols.jnstran] ? row[cols.jnstran].toString().trim().toUpperCase() : "";
-
-                if (jnstranFilter !== "ALL" && jnstranRow !== jnstranFilter) {
-                    continue;
-                }
-
-                let divValue = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim().toUpperCase() : "";
-                if (checkedDivs && !checkedDivs.includes(divValue)) continue;
-
-                if (noBuktiRow === noBuktiInput) {
-                    if (jnstranRow === "RTR") isRTR = true;
-                    
-                    let kodeBarang = row[cols.kdbrg] ? row[cols.kdbrg].toString().trim() : "";
-                    let qty = row[cols.qty] ? row[cols.qty].toString().trim() : "";
-                    if (jnstranRow === "RTR" && qty.startsWith("-")) qty = qty.replace("-", "");
-                    
-                    let bonusRaw = "";
-                    if (cols.bonus) {
-                        bonusRaw = row[cols.bonus] ? row[cols.bonus].toString().trim().toUpperCase() : "";
-                    }
-                    
-                    if (sourceType === 'sas') {
-                        if (!noInvoiceVal && row["BW"]) {
-                            noInvoiceVal = row["BW"].toString().trim();
-                        }
-                    } else if (sourceType === 'trf' || sourceType === 't2c') {
-                        if (!noInvoiceVal) {
-                            let g1 = row["E"] ? row["E"].toString().trim() : ""; 
-                            let g2 = row["G"] ? row["G"].toString().trim() : ""; 
-                            if (sourceType === 't2c') {
-                                let grp1 = row["D"] ? row["D"].toString().trim() : "";
-                                let grp2 = row["F"] ? row["F"].toString().trim() : "";
-                                noInvoiceVal = `${grp1} (${g1}) -> ${grp2} (${g2})`; 
-                            } else {
-                                noInvoiceVal = `${g1} -> ${g2}`; 
-                            }
-                        }
-                    }
-                    
-                    if (!kdGudangVal && row[globalColGudang] !== undefined && row[globalColGudang] !== "") {
-                        kdGudangVal = row[globalColGudang].toString().trim();
-                    }
-
-                    let totalInvRaw = row[cols.jumlah] ? parseFloat(row[cols.jumlah].toString().trim()) : 0;
-                    if (!isNaN(totalInvRaw)) {
-                        invoiceTotal = totalInvRaw;
-                    }
-
-                    if (kodeBarang === "" && qty === "") continue;
-
-                    let bonus = "0";
-                    if (bonusRaw === "TRUE" || bonusRaw === "1") bonus = "1";
-
-                    rowCount++;
-                    appendRowToPreview(kodeBarang, qty, bonus, false);
-                }
-            }
+        // Lookup O(1): tidak scan seluruh file jika No Bukti tidak ada
+        const bucket = nb ? S.byNb.get(nb) : null;
+        if (!bucket) {
+            body.innerHTML = ''; box.style.display = 'none';
+            lblInv.textContent = ''; lblGdg.textContent = '';
+            badgeExp.classList.add('hidden');
+            return;
         }
 
-        if (rowCount > 0) {
-            lblNoBukti.innerText = `${noBuktiInput} (${rowCount} Baris)`;
-            
-            if (sourceType === 'sas' && isRTR) {
-                if (noInvoiceVal) {
-                    lblPreviewNoInvoice.innerText = ` - RETUR CORETAN (${noInvoiceVal})`;
-                } else {
-                    lblPreviewNoInvoice.innerText = ` - RETUR PENJUALAN`;
-                }
-            } else if (sourceType === 'trf' || sourceType === 't2c') {
-                lblPreviewNoInvoice.innerText = noInvoiceVal ? ` - Mutasi: ${noInvoiceVal}` : "";
-                lblPreviewNoInvoice.style.color = "#856404"; 
-            } else {
-                lblPreviewNoInvoice.innerText = noInvoiceVal ? ` - No Invoice: ${noInvoiceVal}` : "";
-            }
+        const jt = $('jnstranDropdown').value, divs = checkedDivs();
+        let isRtr = false, total = 0, info = '', gd = '';
+        const html = [];
 
-            lblPreviewGudang.innerText = kdGudangVal && (sourceType !== 'trf' && sourceType !== 't2c') ? ` - Kode Gudang: ${kdGudangVal}` : "";
-            
-            let formattedTotal = invoiceTotal.toLocaleString('id-ID');
-            previewFooter.innerHTML = `Total (Dokumen): <span style="color: #28a745;">Rp ${formattedTotal}</span>`;
-            
-            previewBox.style.display = "flex";
+        for (const r of bucket) {
+            if (!matchRow(r, jt, divs)) continue;
+            if (r.jt === 'RTR') isRtr = true;
+            if (!r.kb || r.q === null) continue;
+            const q = r.jt === 'RTR' ? Math.abs(r.q) : r.q;
+            if (!info) info = isMut() ? route(r) : (r.bw || '');
+            if (!gd && !isMut() && r.gd) gd = r.gd;
+            if (r.jm) total = r.jm;
+            const b = r.b ? '1' : '0';
+            html.push(`<tr><td><strong>${esc(r.kb)}</strong></td><td style="color:#888">[Dikosongkan]</td><td class="r">${fmt(q)}</td><td class="c">1</td><td class="c"><span style="${r.b ? 'color:orange;font-weight:700' : ''}">${b}</span></td></tr>`);
+        }
+
+        if (!html.length) {
+            body.innerHTML = ''; box.style.display = 'none';
+            lblInv.textContent = ''; lblGdg.textContent = '';
+            return;
+        }
+
+        body.innerHTML = html.join('');
+        $('lblNoBukti').textContent = `${nb} (${html.length} Baris)`;
+        badgeExp.classList.toggle('hidden', !S.exported.has(nb));
+        if (S.type === 'sas' && isRtr) {
+            lblInv.style.color = '#dc3545';
+            lblInv.textContent = info ? ` - RETUR CORETAN (${info})` : ' - RETUR PENJUALAN';
+        } else if (isMut()) {
+            lblInv.style.color = '#856404';
+            lblInv.textContent = info ? ` - Mutasi: ${info}` : '';
         } else {
-            previewBox.style.display = "none";
-            lblPreviewNoInvoice.innerText = "";
-            lblPreviewGudang.innerText = "";
+            lblInv.style.color = '#dc3545';
+            lblInv.textContent = info ? ` - No Invoice: ${info}` : '';
         }
+        lblGdg.textContent = (gd && !isMut()) ? ` - Kode Gudang: ${gd}` : '';
+        $('previewFooter').innerHTML = `Total (Dokumen): <span style="color:#28a745">Rp ${fmt(total)}</span>`;
+        box.style.display = 'flex';
     }
 
-    function appendRowToPreview(kd, qty, bonus, isManual, index = -1) {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><strong>${kd}</strong></td>
-            <td style="color:#888;">[Dikosongkan]</td>
-            <td>${qty}</td>
-            <td>1</td>
-            <td><span style="color:${bonus === "1" ? "orange" : "inherit"}; font-weight:${bonus === "1" ? "bold" : "normal"};">${bonus}</span></td>
-            <td></td>
-        `;
-        document.getElementById('previewBody').appendChild(tr);
+    // === MODAL DETAIL NOTA O(1) ===
+    function showDetail() {
+        const nb = $('noBuktiInput').value.trim().toUpperCase();
+        if (!nb) return alert('Silakan ketik atau pilih No Bukti terlebih dahulu.');
+        if (!S.rows.length) return alert('Silakan upload file terlebih dahulu.');
+        const rows = S.byNb.get(nb);
+        if (!rows || !rows.length) return alert('Data detail nota tidak ditemukan untuk No Bukti tersebut.');
+
+        const mut = isMut();
+        $('wrapIncludePpn').classList.toggle('hidden', mut);
+        $('wrapShowHargaLsn').classList.toggle('hidden', mut);
+        $('detailModalNoBukti').textContent = nb;
+
+        if (mut) renderDetailMutasi(rows);
+        else renderDetailSas(rows, nb);
+        modal('detailModal', true);
     }
 
-    // === E X P O R T   I M P O R T   I T E M ===
-    function processFile() {
-        const formatDropdown = document.getElementById('formatDropdown');
-        const noBuktiInput = document.getElementById('noBuktiInput').value.trim().toUpperCase();
-        const jnstranFilter = document.getElementById('jnstranDropdown').value;
-        const statusDiv = document.getElementById('status');
-        
-        if (globalRawData.length === 0) {
-            alert("Silakan pilih file terlebih dahulu.");
-            return;
-        }
+    function renderDetailMutasi(rows) {
+        $('detailModalHeadRow').innerHTML = '<th>Kode Barang (J)</th><th>Nama Barang (K)</th><th class="r">Qty Pcs (W)</th><th class="r">Harga Sat (O)</th><th class="r" style="min-width:130px">Jumlah Rp (V)</th>';
+        let tq = 0, tj = 0;
+        const body = rows.map(r => {
+            const q = r.q || 0; tq += q; tj += r.v;
+            return `<tr><td>${esc(r.kb)}</td><td>${esc(r.nm)}</td><td class="r">${fmt(q)}</td><td class="r">${rp(r.o)}</td><td class="r">${rp(r.v)}</td></tr>`;
+        }).join('');
+        $('detailModalBody').innerHTML = body + `<tr class="tot"><td colspan="2" class="r">TOTAL KESELURUHAN:</td><td class="r">${fmt(tq)}</td><td></td><td class="r">${rp(tj)}</td></tr>`;
+        $('detailModalSubInfo').innerHTML = `<strong>Tipe:</strong> ${esc(SRC[S.type].label)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${esc(rows[0].tg)} &nbsp;|&nbsp; <strong>Mutasi:</strong> ${esc(route(rows[0]))}`;
+    }
 
-        const selectedFormat = formatDropdown.value;
-        statusDiv.className = "processing";
-        statusDiv.innerText = "Sedang memproses file ekspor...";
-        statusDiv.style.display = "block";
+    function renderDetailSas(rows, nb) {
+        const kam = nb.startsWith('KAM') || nb.startsWith('KAR');
+        const showLsn = $('chkShowHargaLsn').checked;
+        const incPpn = $('chkIncludePpn').checked;
+        const c = S.cols || DEFAULT_SAS_COLS;
+        const dscCols = Array.isArray(c.dsc) ? c.dsc : DEFAULT_SAS_COLS.dsc;
 
+        const actDsc = [];
+        DSC_META.forEach((meta, idx) => { if (rows.some(r => r.d && r.d[idx])) actDsc.push({ idx, meta, col: dscCols[idx] || meta[0] }); });
+        const dTot = actDsc.map(() => 0);
+
+        $('detailModalHeadRow').innerHTML =
+            `<th>Kode Barang (${esc(c.kb)})</th><th>Nama Barang (${esc(c.nm)})</th>${kam ? `<th>No Batch (${esc(c.bx)})</th>` : ''}` +
+            `<th class="r">Qty Pcs (${esc(c.q)})</th><th class="r">Harga Std / PCS (${esc(c.ah)})</th>${showLsn ? `<th class="r">Harga Std / LSN (${esc(c.ao)})</th>` : ''}` +
+            actDsc.map(({ col, meta: [, , lbl, pctLbl, , wide] }) =>
+                `<th class="r" ${wide ? 'style="min-width:90px"' : ''}>${pctLbl ? `${pctLbl} (${esc(col)})` : `Dsc % (${esc(col)})`}</th><th class="r" ${wide ? 'style="min-width:120px"' : ''}>${lbl} (${esc(col)})</th>`
+            ).join('') + '<th class="r" style="min-width:130px">Jumlah</th>';
+
+        let tq = 0, tj = 0, tp = 0, td4 = 0;
+        const body = rows.map(r => {
+            const sign = r.jt === 'RTR' ? -1 : 1;
+            const qRaw = r.q || 0, qAbs = Math.abs(qRaw);
+            const bonus = !!r.b;
+            const ao = bonus ? 0 : Math.abs(r.ao);
+            const hrg = bonus ? 0 : (S.company === 'AJI' ? ao / (Math.abs(r.an) || 1) : Math.abs(r.ah) / 12);
+            const ppn = bonus ? 0 : sign * Math.abs(r.be || 0);
+            const d4 = bonus ? 0 : sign * Math.abs(r.bc || 0);
+
+            let rowDsc = 0, base = ao;
+            const dHtml = actDsc.map(({ idx, meta }, i) => {
+                const vAbs = bonus ? 0 : Math.abs((r.d && r.d[idx]) || 0);
+                const vSgn = sign * vAbs;
+                dTot[i] += vSgn;
+                rowDsc += vAbs;
+                let pct = '0';
+                if (base > 0 && vAbs > 0) {
+                    const step = meta[4] || 2;
+                    const rnd = Math.round(((vAbs / base) * 100) * step) / step;
+                    pct = rnd % 1 === 0 ? String(rnd) : rnd.toFixed(2).replace('.', ',');
+                }
+                base = Math.max(0, base - vAbs);
+                return `<td class="r">${pct}%</td><td class="r">${rp(vSgn)}</td>`;
+            }).join('');
+
+            const jum = sign * ((qAbs * hrg) - rowDsc);
+            tq += qRaw; tj += jum; tp += ppn; td4 += d4;
+            return `<tr>
+                <td>${esc(r.kb)}</td><td>${esc(r.nm)}</td>${kam ? `<td>${esc(r.bx || '')}</td>` : ''}
+                <td class="r">${fmt(qRaw)}</td><td class="r">${rp(sign * hrg)}</td>${showLsn ? `<td class="r">${rp(sign * ao)}</td>` : ''}
+                ${dHtml}<td class="r">${rp(jum)}</td>
+            </tr>`;
+        }).join('');
+
+        const bSpan = kam ? 3 : 2;
+        const sSpan = bSpan + (showLsn ? 3 : 2) + actDsc.length * 2;
+        const ppnEnd = incPpn ? 0 : tp;
+        $('detailModalBody').innerHTML = body +
+            `<tr class="tot"><td colspan="${bSpan}" class="r">TOTAL KESELURUHAN:</td><td class="r">${fmt(tq)}</td><td></td>${showLsn ? '<td></td>' : ''}${dTot.map(v => `<td></td><td class="r">${rp(v)}</td>`).join('')}<td class="r">${rp(tj)}</td></tr>` +
+            (!incPpn ? `<tr class="tot"><td colspan="${sSpan}" class="r">PPN 11% (Kolom ${esc(c.be)}):</td><td class="r">${rp(ppnEnd)}</td></tr>` : '') +
+            `<tr class="tot"><td colspan="${sSpan}" class="r">Disc4 (${esc(c.bc)}):</td><td class="r">${rp(td4)}</td></tr>` +
+            `<tr class="gtot" id="detailModalGrandTotalRow"><td colspan="${sSpan}" class="r">GRAND TOTAL:</td><td class="r">${rp(tj + ppnEnd - td4)}</td></tr>`;
+
+        const f = rows[0];
+        $('detailModalSubInfo').innerHTML = `<strong>Tanggal:</strong> ${esc(f.tg)} &nbsp;|&nbsp; <strong>Kode Gudang:</strong> ${esc(f.gd || '')} &nbsp;|&nbsp; <strong>Customer:</strong> ${esc(f.kc)} - ${esc(f.nc)} &nbsp;|&nbsp; <strong>Divisi:</strong> ${esc(f.dv || '')}`;
+    }
+
+    // === EXPORT IMPORT ITEM ===
+    function exportImportItem() {
+        if (!S.rows.length) return alert('Silakan pilih file terlebih dahulu.');
+        const nb = $('noBuktiInput').value.trim().toUpperCase();
+        if (nb && S.exported.has(nb) && !confirm(`Nota ${nb} sudah pernah di-export di sesi ini. Tetap download ulang?`)) return;
+        const jt = $('jnstranDropdown').value, divs = checkedDivs();
+        const source = nb ? (S.byNb.get(nb) || []) : S.rows;
+
+        status('processing', 'Sedang memproses file ekspor...');
         try {
-            const importItemData = [];
-            const petunjukText = "Petunjuk penggunaan Excel ini: (PENTING!!! Jangan hapus petunjuk ini karena akan membuat import gagal.) \nKurung (angka) di samping judul nama adalah batas karakter untuk Field tersebut. \n";
-            const cols = getCols();
-
-            if (globalRawData.length > 0) {
-                let startRow = 0;
-                let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
-                if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-                    startRow = 1; 
-                }
-
-                const checkedDivs = getCheckedDivisi();
-
-                for (let i = startRow; i < globalRawData.length; i++) {
-                    const row = globalRawData[i];
-                    let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-                    let jnstranRow = row[cols.jnstran] ? row[cols.jnstran].toString().trim().toUpperCase() : "";
-                    
-                    if (jnstranFilter !== "ALL" && jnstranRow !== jnstranFilter) continue;
-                    if (noBuktiInput !== "" && noBuktiRow !== noBuktiInput) continue;
-
-                    let divValue = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim().toUpperCase() : "";
-                    if (checkedDivs && !checkedDivs.includes(divValue)) continue;
-
-                    let kodeBarang = row[cols.kdbrg] ? row[cols.kdbrg].toString().trim() : "";
-                    let qty = row[cols.qty] ? row[cols.qty].toString().trim() : "";
-                    if (jnstranRow === "RTR" && qty.startsWith("-")) qty = qty.replace("-", "");
-                    
-                    let bonusRaw = "";
-                    if (cols.bonus) {
-                        bonusRaw = row[cols.bonus] ? row[cols.bonus].toString().trim().toUpperCase() : "";
-                    }
-
-                    if (kodeBarang === "" && qty === "") continue;
-
-                    let bonus = "0";
-                    if (bonusRaw === "TRUE" || bonusRaw === "1") bonus = "1";
-
-                    importItemData.push({
-                        "Kode Barang (50)": kodeBarang,
-                        "Nama Barang (3)": "",
-                        "Qty": qty,
-                        "Tipe Satuan (1/2/3)": "1",
-                        "Is Bonus (0/1)": bonus
-                    });
-                }
-            }
-
-            if (importItemData.length === 0) {
-                statusDiv.className = "error";
-                statusDiv.innerText = "Gagal ekspor! Data tidak ditemukan.";
-                return;
-            }
-
-            const newWorksheet = XLSX.utils.json_to_sheet(importItemData, { origin: "A2" });
-            XLSX.utils.sheet_add_aoa(newWorksheet, [[petunjukText]], { origin: "A1" });
-
-            const range = XLSX.utils.decode_range(newWorksheet['!ref']);
-            const colWidths = [];
-            for (let C = range.s.c; C <= range.e.c; ++C) colWidths[C] = { wch: 15 }; 
-
-            const borderStyle = {
-                top: { style: "thin", color: { rgb: "000000" } },
-                bottom: { style: "thin", color: { rgb: "000000" } },
-                left: { style: "thin", color: { rgb: "000000" } },
-                right: { style: "thin", color: { rgb: "000000" } }
-            };
-
-            for (let cell in newWorksheet) {
-                if (cell[0] === '!') continue; 
-                if (!newWorksheet[cell].s) newWorksheet[cell].s = {};
-                
-                const cellRef = XLSX.utils.decode_cell(cell);
-                newWorksheet[cell].s.font = { sz: 11, name: "Calibri" };
-                
-                if (cellRef.r >= 1) { 
-                    newWorksheet[cell].s.border = borderStyle;
-                    if (cellRef.r === 1) { 
-                        newWorksheet[cell].s.font.bold = true;
-                        newWorksheet[cell].s.fill = { fgColor: { rgb: "D9E1F2" } }; 
-                        newWorksheet[cell].s.alignment = { horizontal: "center", vertical: "center" };
-                    }
-                }
-
-                let cellText = newWorksheet[cell].v ? newWorksheet[cell].v.toString() : "";
-                if (cellRef.r >= 1 && cellText.length + 2 > colWidths[cellRef.c].wch) {
-                    colWidths[cellRef.c].wch = Math.min(cellText.length + 2, 50); 
-                }
-            }
-            newWorksheet['!cols'] = colWidths;
-
-            const newWorkbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(newWorkbook, newWorksheet, "ImportItem");
-
-            const now = new Date();
-            const d = String(now.getDate()).padStart(2, '0');
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const y = now.getFullYear();
-            
-            let filePrefix = noBuktiInput ? `ImportItem_${noBuktiInput.replace(/[^a-zA-Z0-9]/g, "_")}` : `ImportItem_ALL`;
-            if (jnstranFilter !== "ALL") filePrefix += `_${jnstranFilter}`;
-            
-            const outFileName = `${filePrefix}_${y}${m}${d}.${selectedFormat}`;
-            
-            XLSX.writeFile(newWorkbook, outFileName);
-            
-            statusDiv.className = "success";
-            statusDiv.innerText = `Sukses! Berhasil mengekspor ${importItemData.length} baris barang ke file ${outFileName}.`;
-            
-        } catch (error) {
-            console.error(error);
-            statusDiv.className = "error";
-            statusDiv.innerText = "Gagal memproses ekspor file.";
-        }
-    }
-
-    // === E X P O R T   R E K A P   S A S ===
-    function processRekapSAS() {
-        const jnstranFilter = document.getElementById('jnstranDropdown').value;
-        const statusDiv = document.getElementById('status');
-        
-        if (globalRawData.length === 0) {
-            alert("Silakan pilih dan upload file terlebih dahulu.");
-            return;
-        }
-
-        statusDiv.className = "processing";
-        statusDiv.innerText = "Sedang menghasilkan Rekap...";
-        statusDiv.style.display = "block";
-
-        try {
-            const rekapSASData = [];
-            const seenNoBukti = new Set();
-            const cols = getCols();
-            
-            let startRow = 0;
-            let cekAF = globalRawData[0][cols.kdbrg] ? globalRawData[0][cols.kdbrg].toString().toLowerCase() : "";
-            if (cekAF === "kdbrg" || cekAF.includes("kode")) {
-                startRow = 1; 
-            }
-
-            const checkedDivs = getCheckedDivisi();
-
-            for (let i = startRow; i < globalRawData.length; i++) {
-                const row = globalRawData[i];
-                let noBuktiRow = row[cols.nobukti] ? row[cols.nobukti].toString().trim().toUpperCase() : "";
-                let jnstranRow = row[cols.jnstran] ? row[cols.jnstran].toString().trim().toUpperCase() : "";
-                
-                if (noBuktiRow === "") continue;
-                if (jnstranFilter !== "ALL" && jnstranRow !== jnstranFilter) continue;
-                
-                let divValue = globalColDivisi && row[globalColDivisi] ? row[globalColDivisi].toString().trim().toUpperCase() : "";
-                if (checkedDivs && !checkedDivs.includes(divValue)) continue;
-
-                if (seenNoBukti.has(noBuktiRow)) continue;
-                seenNoBukti.add(noBuktiRow);
-
-                let kdcust = row[cols.kdcust] ? row[cols.kdcust].toString().trim() : "";
-                let nmcust = row[cols.nmcust] ? row[cols.nmcust].toString().trim() : "";
-                let alamat_kirim = row[cols.alamat] ? row[cols.alamat].toString().trim() : "";
-                let tgbukti = row[cols.tgbukti] ? row[cols.tgbukti].toString().trim() : "";
-                let totalInv = row[cols.jumlah] ? row[cols.jumlah].toString().trim() : "";
-                
-                let totalInvRaw = totalInv ? totalInv.toString().trim() : "0";
-                let totalInvNum = parseFloat(totalInvRaw.replace(/,/g, ''));
-                if (isNaN(totalInvNum)) totalInvNum = 0;
-
-                let kdGudang = row[globalColGudang] !== undefined ? row[globalColGudang].toString().trim() : "";
-
-                rekapSASData.push({
-                    kdcust: kdcust,
-                    nmcust: nmcust,
-                    alamat_kirim: alamat_kirim, 
-                    nobukti: noBuktiRow,
-                    tgbukti: tgbukti,
-                    total_inv: totalInvNum,
-                    jnstrans: jnstranRow,
-                    kdgudang: kdGudang
+            const items = [];
+            const exportedNbs = new Set();
+            for (const r of source) {
+                if (!matchRow(r, jt, divs) || !r.kb || r.q === null) continue;
+                exportedNbs.add(r.nb);
+                items.push({
+                    'Kode Barang (50)': r.kb,
+                    'Nama Barang (3)': '',
+                    'Qty': r.jt === 'RTR' ? Math.abs(r.q) : r.q,
+                    'Tipe Satuan (1/2/3)': 1,
+                    'Is Bonus (0/1)': r.b ? 1 : 0
                 });
             }
+            if (!items.length) return status('error', 'Gagal ekspor! Data tidak ditemukan.');
 
-            if (rekapSASData.length === 0) {
-                statusDiv.className = "error";
-                statusDiv.innerText = "Gagal ekspor! Data tidak ditemukan untuk filter tersebut.";
-                return;
+            const ws = XLSX.utils.json_to_sheet(items, { origin: 'A2' });
+            XLSX.utils.sheet_add_aoa(ws, [[PETUNJUK]], { origin: 'A1' });
+
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            const widths = Array.from({ length: range.e.c + 1 }, () => ({ wch: 15 }));
+            for (const addr of Object.keys(ws)) {
+                if (addr[0] === '!') continue;
+                const cell = ws[addr], { r, c } = XLSX.utils.decode_cell(addr);
+                cell.s = { font: { sz: 11, name: 'Calibri' } };
+                if (r >= 1) {
+                    cell.s.border = BORDER;
+                    if (r === 1) {
+                        cell.s.font.bold = true;
+                        cell.s.fill = { fgColor: { rgb: 'D9E1F2' } };
+                        cell.s.alignment = { horizontal: 'center', vertical: 'center' };
+                    }
+                    widths[c].wch = Math.min(Math.max(widths[c].wch, String(cell.v ?? '').length + 2), 50);
+                }
             }
+            ws['!cols'] = widths;
 
-            rekapSASData.sort((a, b) => {
-                if (a.jnstrans === b.jnstrans) return 0;
-                return a.jnstrans === "ISJ" ? -1 : 1;
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'ImportItem');
+            const coTag = S.company ? '_' + S.company : '';
+            const name = `ImportItem${coTag}_${nb ? nb.replace(/[^a-zA-Z0-9]/g, '_') : 'ALL' + (S.prefix ? '_' + S.prefix : '')}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.${$('formatDropdown').value}`;
+            XLSX.writeFile(wb, name);
+            const ts = nowDateTime();
+            exportedNbs.forEach(x => S.exported.set(x, ts));
+            saveState();
+            renderPreview();
+            status('success', `Sukses! ${items.length} baris diekspor ke ${name}.`);
+        } catch (err) {
+            console.error(err);
+            status('error', 'Gagal memproses ekspor file.');
+        }
+    }
+
+    // === EXPORT REKAP ===
+    function exportRekap() {
+        if (!S.rows.length) return alert('Silakan pilih dan upload file terlebih dahulu.');
+        const jt = $('jnstranDropdown').value, divs = checkedDivs();
+        status('processing', 'Sedang menghasilkan Rekap...');
+        try {
+            const rekap = [];
+            S.byNb.forEach(bucket => {
+                const r = bucket.find(x => matchRow(x, jt, divs));
+                if (r) rekap.push(r);
             });
+            if (!rekap.length) return status('error', 'Gagal ekspor! Data tidak ditemukan untuk filter tersebut.');
 
-            let dates = rekapSASData.map(r => r.tgbukti).filter(d => d).sort();
-            let periodeStr = "";
-            if(dates.length > 0) {
-                periodeStr = dates[0];
-                if(dates[0] !== dates[dates.length-1]) periodeStr += " s/d " + dates[dates.length-1];
-            }
+            rekap.sort((a, b) => (a.jt === 'ISJ' ? 0 : 1) - (b.jt === 'ISJ' ? 0 : 1));
+            const dates = rekap.filter(r => r.tg).map(r => ({ s: r.tg, t: dateTs(r.tg) }))
+                .sort((a, b) => (Number.isFinite(a.t) && Number.isFinite(b.t)) ? a.t - b.t : a.s.localeCompare(b.s));
+            const per = dates.length ? (dates[0].s === dates[dates.length - 1].s ? dates[0].s : `${dates[0].s} s/d ${dates[dates.length - 1].s}`) : '';
 
-            const wsData = [];
-            let mainTitle = "Rekap SAS";
-            if (sourceType === 'trf') mainTitle = "Rekap Transfer Antar Gudang";
-            if (sourceType === 't2c') mainTitle = "Rekap Transfer Antar Cabang";
+            const cfg = SRC[S.type];
+            const aoa = [[cfg.title], [`Periode ${per}`], [], []];
+            let widths;
 
-            wsData.push([mainTitle]);
-            wsData.push([`Periode ${periodeStr}`]);
-            wsData.push([]);
-            wsData.push([]);
-
-            if (sourceType === 'sas') {
-                if (jnstranFilter === "RTR") {
-                    wsData.push(["", "kdcust", "nmcust", "alamat_kirim", "nobukti", "total_inv", "kdgudang", "NO RTR"]);
-                    rekapSASData.forEach(row => {
-                        wsData.push(["", row.kdcust, row.nmcust, row.alamat_kirim, row.nobukti, row.total_inv, row.kdgudang, ""]);
-                    });
-                } else {
-                    wsData.push(["", "kdcust", "nmcust", "alamat_kirim", "nobukti", "total_inv", "kdgudang", "NO SO", "NO SJ", "NO SI"]);
-                    rekapSASData.forEach(row => {
-                        wsData.push(["", row.kdcust, row.nmcust, row.alamat_kirim, row.nobukti, row.total_inv, row.kdgudang, "", "", ""]);
-                    });
-                }
+            if (isMut()) {
+                aoa.push(['','Grp Gudang','Gudang Asal','Gudang Tujuan','No Bukti Mutasi','Jumlah','Tgl Mutasi']);
+                rekap.forEach(r => aoa.push(['', r.kc, r.nc, r.al, r.nb, r.jm, r.tg]));
+                widths = [2,12,12,15,15,15,12];
+            } else if (jt === 'RTR') {
+                aoa.push(['','kdcust','nmcust','alamat_kirim','nobukti','total_inv','kdgudang','NO RTR']);
+                rekap.forEach(r => aoa.push(['', r.kc, r.nc, r.al, r.nb, r.jm, r.gd || '', '']));
+                widths = [2,10,28,35,15,15,11,15];
             } else {
-                wsData.push(["", "Grp Gudang", "Gudang Asal", "Gudang Tujuan", "No Bukti Mutasi", "Jumlah", "Tgl Mutasi"]);
-                rekapSASData.forEach(row => {
-                    wsData.push(["", row.kdcust, row.nmcust, row.alamat_kirim, row.nobukti, row.total_inv, row.tgbukti]);
-                });
+                aoa.push(['','kdcust','nmcust','alamat_kirim','nobukti','total_inv','kdgudang','NO SO','NO SJ','NO SI']);
+                rekap.forEach(r => aoa.push(['', r.kc, r.nc, r.al, r.nb, r.jm, r.gd || '', '', '', '']));
+                widths = [2,10,28,35,15,15,11,11,11,11];
             }
 
-            const newWorksheet = XLSX.utils.aoa_to_sheet(wsData);
-            
-            let endCol = (sourceType === 'sas' && jnstranFilter === "RTR") ? 7 : (sourceType === 'trf' || sourceType === 't2c' ? 6 : 9);
-            newWorksheet['!merges'] = [
-                { s: {r:0, c:0}, e: {r:0, c:endCol} },
-                { s: {r:1, c:0}, e: {r:1, c:endCol} }
-            ];
-
-            const borderStyle = {
-                top: { style: "thin", color: { rgb: "000000" } },
-                bottom: { style: "thin", color: { rgb: "000000" } },
-                left: { style: "thin", color: { rgb: "000000" } },
-                right: { style: "thin", color: { rgb: "000000" } }
-            };
-
-            const range = XLSX.utils.decode_range(newWorksheet['!ref']);
-            for (let R = 0; R <= range.e.r; ++R) {
-                for (let C = 0; C <= range.e.c; ++C) {
-                    let cell_address = {c:C, r:R};
-                    let cell_ref = XLSX.utils.encode_cell(cell_address);
-                    if (!newWorksheet[cell_ref]) continue;
-
-                    if (!newWorksheet[cell_ref].s) newWorksheet[cell_ref].s = {};
-                    newWorksheet[cell_ref].s.font = { name: "Calibri", sz: 11 };
-                    
-                    if (R === 0) {
-                        newWorksheet[cell_ref].s.font = { name: "Calibri", sz: 20, bold: true };
-                        newWorksheet[cell_ref].s.alignment = { horizontal: "left", vertical: "center" };
-                    }
-                    if (R === 1) {
-                        newWorksheet[cell_ref].s.font = { name: "Calibri", sz: 11, bold: true };
-                        newWorksheet[cell_ref].s.alignment = { horizontal: "left", vertical: "top" };
-                    }
-                    
-                    if (R === 4 && C > 0) { 
-                        newWorksheet[cell_ref].s.font.bold = true;
-                        newWorksheet[cell_ref].s.border = borderStyle;
-                        newWorksheet[cell_ref].s.alignment = { horizontal: "center", vertical: "center" };
-                    }
-                    if (R > 4 && C > 0) { 
-                        newWorksheet[cell_ref].s.border = borderStyle;
-                        if (C === 5) {
-                            newWorksheet[cell_ref].z = '#,##0';
-                        }
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const endC = widths.length - 1;
+            ws['!merges'] = [{ s:{r:0,c:0}, e:{r:0,c:endC} }, { s:{r:1,c:0}, e:{r:1,c:endC} }];
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = 0; R <= range.e.r; R++) {
+                for (let C = 0; C <= range.e.c; C++) {
+                    const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+                    if (!cell) continue;
+                    cell.s = { font: { name: 'Calibri', sz: R === 0 ? 20 : 11, bold: R <= 1 || (R === 4 && C > 0) } };
+                    if (R === 0) cell.s.alignment = { horizontal: 'left', vertical: 'center' };
+                    else if (R === 1) cell.s.alignment = { horizontal: 'left', vertical: 'top' };
+                    else if (R >= 4 && C > 0) {
+                        cell.s.border = BORDER;
+                        if (R === 4) cell.s.alignment = { horizontal: 'center', vertical: 'center' };
+                        else if (C === 5) cell.z = '#,##0';
                     }
                 }
             }
+            ws['!cols'] = widths.map(wch => ({ wch }));
 
-            if (sourceType === 'sas' && jnstranFilter === "RTR") {
-                newWorksheet['!cols'] = [
-                    { wch: 2 },    
-                    { wch: 10 },   
-                    { wch: 28 },   
-                    { wch: 35 },   
-                    { wch: 15 },   
-                    { wch: 15 },   
-                    { wch: 11 },   
-                    { wch: 15 }    
-                ];
-            } else if (sourceType === 'trf' || sourceType === 't2c') {
-                newWorksheet['!cols'] = [
-                    { wch: 2 },    
-                    { wch: 12 },   
-                    { wch: 12 },   
-                    { wch: 15 },   
-                    { wch: 15 },   
-                    { wch: 15 },   
-                    { wch: 12 }    
-                ];
-            } else {
-                newWorksheet['!cols'] = [
-                    { wch: 2 },    
-                    { wch: 10 },   
-                    { wch: 28 },   
-                    { wch: 35 },   
-                    { wch: 15 },   
-                    { wch: 15 },   
-                    { wch: 11 },   
-                    { wch: 11 },   
-                    { wch: 11 },   
-                    { wch: 11 }    
-                ];
-            }
-
-            const newWorkbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(newWorkbook, newWorksheet, "Sheet1");
-
-            const now = new Date();
-            const d = String(now.getDate()).padStart(2, '0');
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const y = now.getFullYear();
-            
-            let filePrefix = (sourceType === 'trf') ? "REKAP_TRF" : (sourceType === 't2c' ? "REKAP_T2C" : "REKAP_SAS");
-            if (jnstranFilter !== "ALL") filePrefix += `_${jnstranFilter}`;
-            
-            const outFileName = `${filePrefix}_${y}${m}${d}.xlsx`;
-            
-            XLSX.writeFile(newWorkbook, outFileName);
-            
-            statusDiv.className = "success";
-            statusDiv.innerText = `Sukses! Berhasil menghasilkan Rekap dengan ${rekapSASData.length} baris unik. File ${outFileName} diunduh.`;
-            
-        } catch (error) {
-            console.error(error);
-            statusDiv.className = "error";
-            statusDiv.innerText = "Gagal memproses Rekap.";
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+            const coTag = S.company ? '_' + S.company : '';
+            const name = `${cfg.prefix}${coTag}${S.prefix ? '_' + S.prefix : ''}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.xlsx`;
+            XLSX.writeFile(wb, name);
+            status('success', `Sukses! Rekap ${rekap.length} baris unik diunduh ke ${name}.`);
+        } catch (err) {
+            console.error(err);
+            status('error', 'Gagal memproses Rekap.');
         }
     }
 
-    // === L O G I C   F I L E   A R B R G   ( M A N U A L ) ===
-    async function loadArbrgFromDrive() {
-        const statusDiv = document.getElementById('status');
-        const spinner = document.getElementById('loadingSpinner');
-        
-        spinner.style.display = "block";
-        statusDiv.className = "processing";
-        statusDiv.innerText = "Sedang mengunduh data ARBRG dari MediaFire... Mohon tunggu.";
-        statusDiv.style.display = "block";
-
+    // === DOWNLOAD LOG / BUKTI KERJA EXPORT HARIAN ===
+    function exportLog() {
+        if (!S.exported.size) return alert('Belum ada nota yang di-export pada sesi ini.');
+        status('processing', 'Sedang menyusun Log Export...');
         try {
-            const pageUrl = "https://www.mediafire.com/file/lecco0on83tmgo7/ARBRG1.XLS/file";
-            
-            const proxies = [
-                url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
-                url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-                url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
-            ];
-
-            let htmlText = "";
-            let successHTML = false;
-
-            for (let proxyFn of proxies) {
-                try {
-                    let response = await fetch(proxyFn(pageUrl));
-                    if (response.ok) { 
-                        htmlText = await response.text();
-                        successHTML = true; 
-                        break; 
-                    }
-                } catch (e) {
-                    console.log("Proxy HTML failed:", proxyFn(pageUrl));
+            const cfg = SRC[S.type];
+            const mut = isMut();
+            const entries = [];
+            S.exported.forEach((waktu, nb) => {
+                const bucket = S.byNb.get(nb);
+                if (!bucket || !bucket.length) return;
+                const f = bucket[0];
+                let itemCount = 0, totalDoc = 0;
+                for (const r of bucket) {
+                    if (r.kb && r.q !== null) itemCount++;
+                    if (r.jm) totalDoc = r.jm;
                 }
-            }
+                entries.push({ nb, jt: f.jt, tg: f.tg, kc: f.kc, nc: f.nc, gd: f.gd || '', dv: f.dv || '', rt: mut ? route(f) : '', itemCount, totalDoc, waktu });
+            });
+            if (!entries.length) return status('error', 'Data log export kosong.');
 
-            if (!successHTML) {
-                throw new Error("Gagal mengakses halaman MediaFire.");
-            }
+            const title = `Log Bukti Kerja Export - ${cfg.label}${S.company ? ' (' + S.company + ')' : ''}`;
+            const sub = `Dicetak: ${nowDateTime()} | Total Nota Di-export: ${entries.length}`;
+            const aoa = [[title], [sub], []];
+            let widths, totalCol, itemCol;
+            let sumItems = 0, sumTotal = 0;
 
-            let directUrl = "";
-            const btnMatch = htmlText.match(/id="downloadButton"[^>]+href="([^"]+)"/i) || htmlText.match(/href="([^"]+)"[^>]+id="downloadButton"/i);
-            if (btnMatch && btnMatch[1]) {
-                directUrl = btnMatch[1];
+            if (mut) {
+                aoa.push(['No', 'No Bukti', 'Jenis', 'Tgl Mutasi', 'Mutasi', 'Jml Item', 'Total Dokumen', 'Waktu Export']);
+                entries.forEach((e, i) => {
+                    sumItems += e.itemCount; sumTotal += e.totalDoc;
+                    aoa.push([i + 1, e.nb, e.jt, e.tg, e.rt, e.itemCount, e.totalDoc, e.waktu]);
+                });
+                aoa.push(['', 'TOTAL', '', '', '', sumItems, sumTotal, '']);
+                widths = [5, 16, 8, 12, 30, 10, 16, 20];
+                itemCol = 5; totalCol = 6;
             } else {
-                const fallbackMatch = htmlText.match(/href="(https:\/\/[a-zA-Z0-9-]+\.mediafire\.com\/[^"]+)"/i);
-                if (fallbackMatch && fallbackMatch[1]) {
-                    directUrl = fallbackMatch[1];
-                } else {
-                    throw new Error("Tidak menemukan tombol download di halaman MediaFire.");
-                }
+                aoa.push(['No', 'No Bukti', 'Jenis', 'Tgl Bukti', 'Kode Customer', 'Nama Customer', 'Gudang', 'Divisi', 'Jml Item', 'Total Dokumen', 'Waktu Export']);
+                entries.forEach((e, i) => {
+                    sumItems += e.itemCount; sumTotal += e.totalDoc;
+                    aoa.push([i + 1, e.nb, e.jt, e.tg, e.kc, e.nc, e.gd, e.dv, e.itemCount, e.totalDoc, e.waktu]);
+                });
+                aoa.push(['', 'TOTAL', '', '', '', '', '', '', sumItems, sumTotal, '']);
+                widths = [5, 16, 8, 12, 14, 28, 12, 10, 10, 16, 20];
+                itemCol = 8; totalCol = 9;
             }
 
-            let fileResponse;
-            let successFile = false;
-
-            try {
-                fileResponse = await fetch(directUrl);
-                if (fileResponse.ok) { successFile = true; }
-            } catch (e) {
-                console.log("Direct fetch blocked by CORS.");
-            }
-
-            if (!successFile) {
-                for (let proxyFn of proxies) {
-                    try {
-                        const proxyUrl = proxyFn(directUrl);
-                        fileResponse = await fetch(proxyUrl);
-                        if (fileResponse.ok) { successFile = true; break; }
-                    } catch (e) {
-                        console.log("Proxy File failed:", proxyUrl);
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const endC = widths.length - 1, lastR = aoa.length - 1;
+            ws['!merges'] = [{ s:{r:0,c:0}, e:{r:0,c:endC} }, { s:{r:1,c:0}, e:{r:1,c:endC} }];
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = 0; R <= range.e.r; R++) {
+                for (let C = 0; C <= range.e.c; C++) {
+                    const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+                    if (!cell) continue;
+                    const isHead = R === 3, isTot = R === lastR;
+                    cell.s = { font: { name: 'Calibri', sz: R === 0 ? 16 : 11, bold: R === 0 || isHead || isTot } };
+                    if (R >= 3) {
+                        cell.s.border = BORDER;
+                        if (isHead) {
+                            cell.s.fill = { fgColor: { rgb: 'D9E1F2' } };
+                            cell.s.alignment = { horizontal: 'center', vertical: 'center' };
+                        } else if (isTot) {
+                            cell.s.fill = { fgColor: { rgb: 'F3F4F6' } };
+                        }
+                        if (R > 3 && (C === itemCol || C === totalCol)) cell.z = '#,##0';
                     }
                 }
             }
+            ws['!cols'] = widths.map(wch => ({ wch }));
 
-            if (!successFile || !fileResponse) {
-                throw new Error("Koneksi diblokir oleh jaringan atau proxy.");
-            }
-
-            const arrayBuffer = await fileResponse.arrayBuffer();
-            
-            const textCheck = new TextDecoder().decode(arrayBuffer.slice(0, 150));
-            if (textCheck.toLowerCase().includes("<!doctype html") || textCheck.toLowerCase().includes("<html")) {
-                throw new Error("File ditolak oleh server proxy. Silakan klik tombol 'Atau Upload File' untuk mengupload manual.");
-            }
-
-            const data = new Uint8Array(arrayBuffer);
-            const workbook = XLSX.read(data, {type: 'array'});
-            const firstSheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[firstSheetName];
-            
-            const arbrgRaw = XLSX.utils.sheet_to_json(worksheet, { header: "A", defval: "" });
-            
-            globalArbrgData = [];
-            let startRow = 0;
-            let colKd = "C"; 
-            let colNm = "D"; 
-
-            if (arbrgRaw.length > 0) {
-                for (let key in arbrgRaw[0]) {
-                    let val = arbrgRaw[0][key].toString().toLowerCase();
-                    if (val === "kdbrg" || val === "kode barang") colKd = key;
-                    if (val === "nmbrg" || val === "nama barang") colNm = key;
-                }
-                startRow = 1; 
-            }
-
-            for (let i = startRow; i < arbrgRaw.length; i++) {
-                const row = arbrgRaw[i];
-                let kd = row[colKd] ? row[colKd].toString().trim() : "";
-                let nm = row[colNm] ? row[colNm].toString().trim() : "";
-                
-                let konvLsn = row["R"] ? parseFloat(row["R"]) || 0 : 0;
-                let konvDus = row["AD"] ? parseFloat(row["AD"]) || 0 : 0;
-
-                if (kd !== "") {
-                    globalArbrgData.push({ kd: kd, nm: nm, konvLsn: konvLsn, konvDus: konvDus });
-                }
-            }
-
-            saveToStorage();
-
-            spinner.style.display = "none";
-            statusDiv.className = "success";
-            statusDiv.innerText = `File ARBRG Sukses Ditarik dari MediaFire! (${globalArbrgData.length} item). Anda dapat mulai Input Manual.`;
-            statusDiv.style.display = "block";
-        } catch (error) {
-            console.error(error);
-            spinner.style.display = "none";
-            statusDiv.className = "error";
-            statusDiv.innerText = "Gagal menarik file ARBRG dari MediaFire. Pastikan koneksi stabil atau gunakan Upload Manual.";
-            statusDiv.style.display = "block";
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'LogExport');
+            const coTag = S.company ? '_' + S.company : '';
+            const name = `LOG_EXPORT_${S.type.toUpperCase()}${coTag}_${todayStamp()}.xlsx`;
+            XLSX.writeFile(wb, name);
+            status('success', `Sukses! Log ${entries.length} nota yang sudah di-export diunduh ke ${name}.`);
+        } catch (err) {
+            console.error(err);
+            status('error', 'Gagal menghasilkan Log Export.');
         }
     }
-</script>
 
+    // === RESET ===
+    function resetAll() {
+        if (!confirm('Reset semua data? Semua file dihapus dan kunci tab dibuka.')) return;
+        sessionStorage.removeItem(STORE_KEY);
+        S.rows = []; S.byNb = new Map(); S.divList = []; S.uniqueNb = []; S.nbIdx = new Map(); S.exported.clear(); S.prefix = '';
+        S.cols = { ...DEFAULT_SAS_COLS };
+        S.focus = -1; S.type = 'sas'; S.company = '';
+        $('mainTitle').innerHTML = 'Konverter SAS &rarr; Import Item';
+        $('chkIncludePpn').checked = false; $('chkShowHargaLsn').checked = false;
+        $('jnstranDropdown').value = 'ALL'; $('noBuktiInput').value = '';
+        $('summaryBox').style.display = 'none'; $('previewBox').style.display = 'none';
+        $('lblExportedBadge').classList.add('hidden');
+        $('navBar').classList.add('hidden'); $('btnPrevNota').disabled = true; $('btnNextNota').disabled = true;
+        $('btnExportLog').classList.add('hidden');
+        $('divisiContainer').classList.add('hidden'); $('divisiCheckboxes').innerHTML = '';
+        Object.values(SRC).forEach(c => { $(c.input).value = ''; });
+        lockInputs(null);
+        switchTab('sas');
+        syncJnstranOptions('sas', 'ALL');
+        status('success', 'Seluruh data berhasil direset dan input file terbuka.', 3000);
+    }
+
+    // === EVENT BINDINGS ===
+    document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    Object.entries(SRC).forEach(([t, c]) => $(c.input).addEventListener('change', e => handleUpload(t, e.target)));
+    $('jnstranDropdown').addEventListener('change', () => { refresh(); saveState(); });
+    $('summaryGrid').addEventListener('click', e => {
+        const b = e.target.closest('[data-pref]');
+        if (!b) return;
+        const p = b.dataset.pref;
+        S.prefix = (p && S.prefix === p) ? '' : p;
+        const curNb = $('noBuktiInput').value.trim().toUpperCase();
+        if (S.prefix && curNb && !curNb.startsWith(S.prefix)) $('noBuktiInput').value = '';
+        refresh();
+        saveState();
+    });
+    $('noBuktiInput').addEventListener('input', onNoBuktiInput);
+    $('noBuktiInput').addEventListener('focus', onNoBuktiInput);
+    $('noBuktiInput').addEventListener('keydown', onNoBuktiKey);
+    $('btnPrevNota').addEventListener('click', () => stepNota(-1));
+    $('btnNextNota').addEventListener('click', () => stepNota(1));
+    $('btnExportLog').addEventListener('click', exportLog);
+
+    $('suggestionBox').addEventListener('click', e => {
+        const it = e.target.closest('.sug');
+        if (!it) return;
+        $('noBuktiInput').value = it.dataset.val;
+        $('suggestionBox').style.display = 'none';
+        renderPreview();
+        focusNoBuktiQuiet();
+    });
+    $('btnDetailNota').addEventListener('click', showDetail);
+    $('chkIncludePpn').addEventListener('change', showDetail);
+    $('chkShowHargaLsn').addEventListener('change', showDetail);
+    $('btnProcessFile').addEventListener('click', exportImportItem);
+    $('btnRekapSAS').addEventListener('click', exportRekap);
+    $('btnResetData').addEventListener('click', resetAll);
+    document.querySelectorAll('[data-company]').forEach(b => b.addEventListener('click', () => setCompany(b.dataset.company)));
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => modal(b.dataset.close, false)));
+    document.addEventListener('click', e => {
+        if (e.target.id !== 'noBuktiInput' && !e.target.closest('#suggestionBox')) $('suggestionBox').style.display = 'none';
+        if (e.target.id === 'detailModal' || e.target.id === 'returCoretanModal') modal(e.target.id, false);
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { modal('detailModal', false); modal('returCoretanModal', false); }
+        else if (e.key === 'Enter') {
+            const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+            if (!['BUTTON', 'SELECT', 'INPUT', 'TEXTAREA', 'A'].includes(tag)) tryEnterExport(e);
+        }
+    });
+    window.addEventListener('load', loadState);
+})();
+</script>
 </body>
 </html>
