@@ -135,7 +135,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.9 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.10 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -653,7 +653,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         if (S.type !== 'sas' || !S.rows.length) return;
         const seen = new Set(), list = [];
         for (const r of S.rows) {
-            if (!r.bw) continue;
+            if (r.jt !== 'RTR' || !r.bw) continue;
             const k = r.nb + '|' + r.bw;
             if (!seen.has(k)) { seen.add(k); list.push(r); }
         }
@@ -1110,7 +1110,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             for (let i = 0; i < name.length; i++) u16(base + i * 2, name.charCodeAt(i));
             u16(base + 64, name ? (name.length + 1) * 2 : 0);
             out[base + 66] = type;
-            out[base + 67] = 1; // Black
+            out[base + 67] = type ? 1 : 0; // Black untuk entry aktif, 0 untuk slot kosong (MS-CFB spec)
             u32(base + 68, NOSTREAM); u32(base + 72, NOSTREAM); u32(base + 76, childId);
             u32(base + 116, startSect); u32(base + 120, size);
         };
@@ -1142,7 +1142,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
     }
 
     // === EXPORT IMPORT ITEM ===
@@ -1240,11 +1240,12 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             const aoa = [[cfg.title], [`Periode ${per}`], [], []];
             let widths;
 
+            const isRtrOnly = !mut && (jt === 'RTR' || rekap.every(r => r.jt === 'RTR'));
             if (mut) {
                 aoa.push(['','Grp Gudang','Gudang Asal','Gudang Tujuan','No Bukti Mutasi','Jumlah','Tgl Mutasi']);
                 rekap.forEach(r => aoa.push(['', r.kc, r.nc, r.al, r.nb, r.jm, r.tg]));
                 widths = [2,12,12,15,15,15,12];
-            } else if (jt === 'RTR') {
+            } else if (isRtrOnly) {
                 aoa.push(['','kdcust','nmcust','alamat_kirim','nobukti','total_inv','kdgudang','NO RTR']);
                 rekap.forEach(r => aoa.push(['', r.kc, r.nc, r.al, r.nb, r.jm, r.gd || '', '']));
                 widths = [2,10,28,35,15,15,11,15];
@@ -1287,67 +1288,73 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     }
 
     // === PRINT LANGSUNG REKAP FILE (GAYA CRYSTAL REPORTS) ===
+    function buildPrintRekapArea() {
+        const { rekap, per, jt, cfg, mut } = collectRekapData();
+        if (!rekap.length) return 0;
+
+        const isRtrOnly = !mut && (jt === 'RTR' || rekap.every(r => r.jt === 'RTR'));
+        let colGroup, headHtml, rowsHtml, footHtml;
+        let totalSum = 0;
+        rekap.forEach(r => { totalSum += (r.jm || 0); });
+
+        if (mut) {
+            colGroup = '<colgroup><col style="width:5%"><col style="width:11%"><col style="width:18%"><col style="width:24%"><col style="width:16%"><col style="width:15%"><col style="width:11%"></colgroup>';
+            headHtml = '<tr><th>No</th><th>Grp Gudang</th><th>Gudang Asal</th><th>Gudang Tujuan</th><th>No. Bukti Mutasi</th><th>Jumlah</th><th>Tgl Mutasi</th></tr>';
+            rowsHtml = rekap.map((r, i) =>
+                `<tr><td class="c nw">${i + 1}</td><td class="c nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.tg)}</td></tr>`
+            ).join('');
+            footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td></td></tr>`;
+        } else if (isRtrOnly) {
+            colGroup = '<colgroup><col style="width:4%"><col style="width:8%"><col style="width:21%"><col style="width:26%"><col style="width:12%"><col style="width:11%"><col style="width:7%"><col style="width:11%"></colgroup>';
+            headHtml = '<tr><th>No</th><th>Kode Cust</th><th>Nama Customer</th><th>Alamat Kirim</th><th>No. Bukti</th><th>Total Invoice</th><th>Gudang</th><th>No. RTR</th></tr>';
+            rowsHtml = rekap.map((r, i) =>
+                `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td></td></tr>`
+            ).join('');
+            footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td colspan="2"></td></tr>`;
+        } else {
+            colGroup = '<colgroup><col style="width:4%"><col style="width:8%"><col style="width:19%"><col style="width:23%"><col style="width:11%"><col style="width:10%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:6%"></colgroup>';
+            headHtml = '<tr><th>No</th><th>Kode Cust</th><th>Nama Customer</th><th>Alamat Kirim</th><th>No. Bukti</th><th>Total Invoice</th><th>Gudang</th><th>No. SO</th><th>No. SJ</th><th>No. SI</th></tr>';
+            rowsHtml = rekap.map((r, i) =>
+                `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td></td><td></td><td></td></tr>`
+            ).join('');
+            footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td colspan="4"></td></tr>`;
+        }
+
+        const coName = S.company === 'API' ? 'PT. ASIA PARAMITA INDAH (API)' : (S.company ? `PERUSAHAAN: ${S.company}` : '');
+        const rptTitle = isRtrOnly ? 'LAPORAN REKAP RETUR SAS' : `LAPORAN ${cfg.title.toUpperCase()}`;
+        const filterParts = [`Periode : ${per}`];
+        if (jt !== 'ALL') filterParts.push(`Jenis : ${jt}`);
+        if (S.prefix) filterParts.push(`Prefix : ${S.prefix}`);
+        const divs = checkedDivs();
+        if (divs && S.divList.length && divs.size < S.divList.length) filterParts.push(`Divisi : ${Array.from(divs).join(', ')}`);
+
+        $('printArea').innerHTML =
+            `<div class="cr-head">` +
+                `<div>` +
+                    (coName ? `<div class="cr-co">${esc(coName)}</div>` : '') +
+                    `<div class="cr-title">${esc(rptTitle)}</div>` +
+                    `<div class="cr-sub">${esc(filterParts.join('  |  '))}</div>` +
+                `</div>` +
+                `<table class="cr-meta">` +
+                    `<tr><td class="k">Tgl Cetak :</td><td class="v">${esc(nowDateTime())}</td></tr>` +
+                    `<tr><td class="k">Jml Nota :</td><td class="v">${rekap.length.toLocaleString('id-ID')} Nota</td></tr>` +
+                `</table>` +
+            `</div>` +
+            `<table class="cr-tbl">${colGroup}<thead>${headHtml}</thead><tbody>${rowsHtml}${footHtml}</tbody></table>` +
+            `<div class="cr-sign">` +
+                `<div class="cr-sign-box">Dibuat Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+                `<div class="cr-sign-box">Diperiksa Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+                `<div class="cr-sign-box">Disetujui Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+            `</div>`;
+        return rekap.length;
+    }
+
     function printRekap() {
         if (!S.rows.length) return alert('Silakan pilih dan upload file terlebih dahulu.');
         try {
-            const { rekap, per, jt, cfg, mut } = collectRekapData();
-            if (!rekap.length) return status('error', 'Gagal mencetak! Data tidak ditemukan untuk filter tersebut.');
-
-            let colGroup, headHtml, rowsHtml, footHtml;
-            let totalSum = 0;
-            rekap.forEach(r => { totalSum += (r.jm || 0); });
-
-            if (mut) {
-                colGroup = '<colgroup><col style="width:5%"><col style="width:11%"><col style="width:18%"><col style="width:24%"><col style="width:16%"><col style="width:15%"><col style="width:11%"></colgroup>';
-                headHtml = '<tr><th>No</th><th>Grp Gudang</th><th>Gudang Asal</th><th>Gudang Tujuan</th><th>No. Bukti Mutasi</th><th>Jumlah</th><th>Tgl Mutasi</th></tr>';
-                rowsHtml = rekap.map((r, i) =>
-                    `<tr><td class="c nw">${i + 1}</td><td class="c nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.tg)}</td></tr>`
-                ).join('');
-                footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td></td></tr>`;
-            } else if (jt === 'RTR') {
-                colGroup = '<colgroup><col style="width:4%"><col style="width:8%"><col style="width:21%"><col style="width:26%"><col style="width:12%"><col style="width:11%"><col style="width:7%"><col style="width:11%"></colgroup>';
-                headHtml = '<tr><th>No</th><th>Kode Cust</th><th>Nama Customer</th><th>Alamat Kirim</th><th>No. Bukti</th><th>Total Invoice</th><th>Gudang</th><th>No. RTR</th></tr>';
-                rowsHtml = rekap.map((r, i) =>
-                    `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td></td></tr>`
-                ).join('');
-                footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td colspan="2"></td></tr>`;
-            } else {
-                colGroup = '<colgroup><col style="width:4%"><col style="width:8%"><col style="width:19%"><col style="width:23%"><col style="width:11%"><col style="width:10%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:6%"></colgroup>';
-                headHtml = '<tr><th>No</th><th>Kode Cust</th><th>Nama Customer</th><th>Alamat Kirim</th><th>No. Bukti</th><th>Total Invoice</th><th>Gudang</th><th>No. SO</th><th>No. SJ</th><th>No. SI</th></tr>';
-                rowsHtml = rekap.map((r, i) =>
-                    `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td></td><td></td><td></td></tr>`
-                ).join('');
-                footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td colspan="4"></td></tr>`;
-            }
-
-            const coName = S.company === 'API' ? 'PT. ASIA PARAMITA INDAH (API)' : (S.company ? `PERUSAHAAN: ${S.company}` : '');
-            const rptTitle = !mut && jt === 'RTR' ? 'LAPORAN REKAP RETUR SAS' : `LAPORAN ${cfg.title.toUpperCase()}`;
-            const filterParts = [`Periode : ${per}`];
-            if (jt !== 'ALL') filterParts.push(`Jenis : ${jt}`);
-            if (S.prefix) filterParts.push(`Prefix : ${S.prefix}`);
-            const divs = checkedDivs();
-            if (divs && S.divList.length && divs.size < S.divList.length) filterParts.push(`Divisi : ${Array.from(divs).join(', ')}`);
-
-            $('printArea').innerHTML =
-                `<div class="cr-head">` +
-                    `<div>` +
-                        (coName ? `<div class="cr-co">${esc(coName)}</div>` : '') +
-                        `<div class="cr-title">${esc(rptTitle)}</div>` +
-                        `<div class="cr-sub">${esc(filterParts.join('  |  '))}</div>` +
-                    `</div>` +
-                    `<table class="cr-meta">` +
-                        `<tr><td class="k">Tgl Cetak :</td><td class="v">${esc(nowDateTime())}</td></tr>` +
-                        `<tr><td class="k">Jml Nota :</td><td class="v">${rekap.length.toLocaleString('id-ID')} Nota</td></tr>` +
-                    `</table>` +
-                `</div>` +
-                `<table class="cr-tbl">${colGroup}<thead>${headHtml}</thead><tbody>${rowsHtml}${footHtml}</tbody></table>` +
-                `<div class="cr-sign">` +
-                    `<div class="cr-sign-box">Dibuat Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
-                    `<div class="cr-sign-box">Diperiksa Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
-                    `<div class="cr-sign-box">Disetujui Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
-                `</div>`;
-
-            status('success', `Menyiapkan cetak Rekap (${rekap.length} nota)...`);
+            const count = buildPrintRekapArea();
+            if (!count) return status('error', 'Gagal mencetak! Data tidak ditemukan untuk filter tersebut.');
+            status('success', `Menyiapkan cetak Rekap (${count} nota)...`);
             window.print();
         } catch (err) {
             console.error(err);
@@ -1521,6 +1528,10 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
             if (!['BUTTON', 'SELECT', 'INPUT', 'TEXTAREA', 'A'].includes(tag)) tryEnterExport(e);
         }
+    });
+    window.addEventListener('beforeprint', () => {
+        if (S.rows.length) buildPrintRekapArea();
+        else $('printArea').innerHTML = '<div class="cr-title">Belum ada data rekap untuk dicetak.</div><div class="cr-sub">Silakan upload file SAS / Transfer terlebih dahulu.</div>';
     });
     window.addEventListener('load', loadState);
 })();
