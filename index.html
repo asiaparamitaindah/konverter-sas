@@ -77,7 +77,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.1 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.2 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -87,7 +87,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         <div class="tab" data-tab="t2c" id="btn-tab-t2c">Transfer Antar Cabang</div>
     </div>
 
-    <div id="tab-sas" class="pane active"><div class="form-group"><label for="fileInput">Pilih file SAS (.xls / .xlsx):</label><input type="file" id="fileInput" accept=".xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div></div>
+    <div id="tab-sas" class="pane active"><div class="form-group"><label for="fileInput">Pilih file SAS (.xls):</label><input type="file" id="fileInput" accept=".xls,application/vnd.ms-excel"></div></div>
     <div id="tab-trf" class="pane"><div class="form-group"><label for="fileTrfInput">Pilih file Transfer Antar Gudang (.xlsx / .csv):</label><input type="file" id="fileTrfInput" accept=".xlsx,.xls,.csv"></div></div>
     <div id="tab-t2c" class="pane"><div class="form-group"><label for="fileT2cInput">Pilih file Transfer Antar Cabang (.xlsx / .csv):</label><input type="file" id="fileT2cInput" accept=".xlsx,.xls,.csv"></div></div>
 
@@ -580,9 +580,9 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     function handleUpload(type, input) {
         if (!input.files.length) return;
         const file = input.files[0];
-        if (type === 'sas' && !/\.xlsx?$/i.test(file.name || '')) {
+        if (type === 'sas' && !/\.xls$/i.test(file.name || '')) {
             input.value = '';
-            return status('error', 'Format file SAS tidak didukung! Hanya file Excel (.xls / .xlsx) yang diperbolehkan.');
+            return status('error', 'Format file SAS tidak didukung! Hanya file .xls yang diperbolehkan.');
         }
         if (typeof XLSX === 'undefined') return status('error', 'Library Excel masih dimuat, silakan coba lagi sebentar.');
         const cfg = SRC[type];
