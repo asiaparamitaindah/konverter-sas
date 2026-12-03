@@ -52,6 +52,35 @@ button{color:#fff;border:0;padding:12px 18px;font-size:15px;border-radius:4px;cu
 .co-switch{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;vertical-align:middle;cursor:pointer;border:1px solid transparent;transition:.15s}
 .co-switch.api{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd}.co-switch.api:hover{background:#bfdbfe}
 .co-switch.aji{background:#dcfce7;color:#15803d;border-color:#86efac}.co-switch.aji:hover{background:#bbf7d0}
+.btn-rc{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;border-radius:4px;padding:3px 9px;font-size:11.5px;font-weight:700;cursor:pointer;width:auto;margin-top:0;line-height:1.3}
+.btn-rc:hover{background:#fee2e2;border-color:#f87171}
+.rc-modal{max-width:720px;padding:0;border:1px solid #fecaca;border-radius:10px;overflow:hidden;text-align:left}
+.rc-head{background:#fef2f2;border-bottom:1px solid #fecaca;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rc-hl{display:flex;align-items:center;gap:11px;min-width:0}
+.rc-ico{width:34px;height:34px;border-radius:50%;background:#dc2626;color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rc-head h3{margin:0;font-size:15.5px;color:#991b1b}
+.rc-head p{margin:2px 0 0;font-size:12px;color:#7f1d1d}
+.rc-hr{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.rc-cnt{background:#dc2626;color:#fff;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.rc-body{padding:14px 18px}
+.rc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.rc-bar input{flex:1;min-width:200px;padding:7px 10px;font-size:12.5px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc}
+.rc-tip{font-size:11.5px;color:#64748b;white-space:nowrap}
+.rc-scroll{max-height:300px;overflow:auto;border:1px solid #e2e8f0;border-radius:6px;background:#fff}
+.rc-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.rc-tbl th,.rc-tbl td{padding:7px 9px;border-bottom:1px solid #e2e8f0;border-right:0;text-align:left;white-space:nowrap}
+.rc-tbl th{background:#f8fafc;color:#475569;font-size:11.5px;font-weight:700;position:sticky;top:0;z-index:1}
+.rc-tbl td.cust{white-space:normal;max-width:240px}
+.rc-tbl td.r,.rc-tbl th.r{text-align:right;font-variant-numeric:tabular-nums}
+.rc-tbl tbody tr[data-open-nb]{cursor:pointer;transition:.12s}
+.rc-tbl tbody tr[data-open-nb]:hover td{background:#fff5f5}
+.b-rtr{display:inline-block;background:#fee2e2;color:#991b1b;font-weight:700;padding:2px 7px;border-radius:4px;font-family:Consolas,monospace;font-size:11.5px}
+.b-inv{display:inline-block;background:#eff6ff;color:#1d4ed8;font-weight:700;padding:2px 7px;border-radius:4px;font-family:Consolas,monospace;font-size:11.5px}
+.rc-foot{padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rc-fl{display:flex;gap:8px;flex-wrap:wrap}
+.btn-sec{background:#fff;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:7px 12px;font-size:12px;font-weight:600;width:auto;margin-top:0}
+.btn-sec:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
+.rc-ok{display:inline-flex;align-items:center;gap:7px;width:auto;margin-top:0;padding:8px 16px;font-size:12.5px;border-radius:6px}
 .nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12px;color:#555}
 .nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tag-ok{display:inline-block;background:#d4edda;color:#155724;border:1px solid #c3e6cb;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
@@ -159,7 +188,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.11 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.12 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -180,6 +209,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
                 <div class="summary-title">Ringkasan No Bukti <span>(klik prefix untuk filter)</span></div>
                 <div class="s-actions">
                     <span class="pill-total" id="summaryTotalPill">Total: 0 Nota</span>
+                    <button type="button" class="btn-rc hidden" id="btnOpenReturCoretan">Retur Coretan (0)</button>
                     <button type="button" class="btn-mini hidden" id="btnClearPrefix" data-pref="">Semua</button>
                     <button type="button" class="btn-mini" id="btnToggleSummary">&#8722; Lipat</button>
                 </div>
@@ -309,19 +339,46 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 </div>
 
 <div id="returCoretanModal" class="modal">
-    <div class="modal-box c" style="max-width:480px;border-color:#f5c6cb">
-        <div class="mhead" style="justify-content:center;position:relative">
-            <h3 style="color:#dc3545;margin:0">Terdeteksi Retur Coretan!</h3>
-            <span class="close" data-close="returCoretanModal" style="position:absolute;right:0">&times;</span>
+    <div class="modal-box rc-modal">
+        <div class="rc-head">
+            <div class="rc-hl">
+                <div class="rc-ico">!</div>
+                <div>
+                    <h3>Terdeteksi Retur Coretan</h3>
+                    <p>Kolom <strong id="lblReturCoretanCol">noinvoice (BW)</strong> terisi pada nota retur berikut. Klik baris untuk langsung membuka preview.</p>
+                </div>
+            </div>
+            <div class="rc-hr">
+                <span class="rc-cnt" id="lblReturCoretanCount">0 Nota Retur</span>
+                <span class="close" data-close="returCoretanModal">&times;</span>
+            </div>
         </div>
-        <p style="font-size:13.5px;margin:8px 0 10px;text-align:left">Kolom <strong id="lblReturCoretanCol">noinvoice (BW)</strong> terisi pada nota retur berikut:</p>
-        <div class="scroll" style="max-height:240px">
-            <table>
-                <thead><tr style="color:#dc3545"><th class="c" id="thReturCoretanNb">No. Bukti Retur (D)</th><th class="c" id="thReturCoretanInv">Nota Asli (BW)</th></tr></thead>
-                <tbody id="returCoretanModalBody"></tbody>
-            </table>
+        <div class="rc-body">
+            <div class="rc-bar">
+                <input type="text" id="returCoretanSearch" placeholder="Cari No. Bukti Retur, Nota Asli, atau Customer..." autocomplete="off">
+                <span class="rc-tip">Klik baris untuk buka nota</span>
+            </div>
+            <div class="rc-scroll">
+                <table class="rc-tbl">
+                    <thead>
+                        <tr>
+                            <th id="thReturCoretanNb">No. Bukti Retur (D)</th>
+                            <th id="thReturCoretanInv">Nota Asli (BW)</th>
+                            <th>Customer</th>
+                            <th class="r">Total Retur</th>
+                        </tr>
+                    </thead>
+                    <tbody id="returCoretanModalBody"></tbody>
+                </table>
+            </div>
         </div>
-        <button type="button" class="btn-r" data-close="returCoretanModal" style="width:auto;padding:10px 22px;font-size:14px">Mengerti &amp; Lanjutkan</button>
+        <div class="rc-foot">
+            <div class="rc-fl">
+                <button type="button" class="btn-sec" id="btnExportReturCoretan">Download Excel</button>
+                <button type="button" class="btn-sec" id="btnCopyReturCoretan">Salin Daftar</button>
+            </div>
+            <button type="button" class="btn-r rc-ok" data-close="returCoretanModal">Mengerti &amp; Lanjutkan <span class="kbd">Esc</span></button>
+        </div>
     </div>
 </div>
 
@@ -368,7 +425,8 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         focus: -1,
         type: 'sas',
         company: '',
-        pendingCompany: 'API'
+        pendingCompany: 'API',
+        returCoretan: []
     };
 
     const $ = (id) => document.getElementById(id);
@@ -591,6 +649,31 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             if (r.dv) divs.add(r.dv);
         }
         S.divList = Array.from(divs);
+        buildReturCoretanList();
+    }
+
+    function buildReturCoretanList() {
+        const list = [];
+        if (S.type === 'sas' && S.rows.length) {
+            const seen = new Set();
+            for (const r of S.rows) {
+                if (r.jt !== 'RTR' || !r.bw) continue;
+                const k = r.nb + '|' + r.bw;
+                if (seen.has(k)) continue;
+                seen.add(k);
+                const bucket = S.byNb.get(r.nb) || [r];
+                let jm = r.jm || 0;
+                for (const x of bucket) if (x.jm) jm = x.jm;
+                list.push({ nb: r.nb, bw: r.bw, kc: r.kc || '', nc: r.nc || '', gd: r.gd || '', tg: r.tg || '', jm });
+            }
+            list.sort((a, b) => a.nb.localeCompare(b.nb));
+        }
+        S.returCoretan = list;
+        const btn = $('btnOpenReturCoretan');
+        if (btn) {
+            btn.textContent = `Retur Coretan (${list.length})`;
+            btn.classList.toggle('hidden', !list.length);
+        }
     }
 
     function matchRow(r, jtFilter, divSet, usePrefix = true) {
@@ -733,23 +816,111 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         saveState();
     }
 
-    function checkReturCoretan() {
-        if (S.type !== 'sas' || !S.rows.length) return;
-        const seen = new Set(), list = [];
-        for (const r of S.rows) {
-            if (r.jt !== 'RTR' || !r.bw) continue;
-            const k = r.nb + '|' + r.bw;
-            if (!seen.has(k)) { seen.add(k); list.push(r); }
+    function renderReturCoretanRows(kw = '') {
+        const q = String(kw || '').trim().toLowerCase();
+        const items = q
+            ? S.returCoretan.filter(r =>
+                r.nb.toLowerCase().includes(q) ||
+                r.bw.toLowerCase().includes(q) ||
+                r.nc.toLowerCase().includes(q) ||
+                r.kc.toLowerCase().includes(q))
+            : S.returCoretan;
+        if (!items.length) {
+            $('returCoretanModalBody').innerHTML = '<tr><td colspan="4" class="c" style="color:#64748b;padding:16px">Tidak ada nota retur coretan yang cocok dengan pencarian.</td></tr>';
+            return;
         }
-        if (!list.length) return;
+        $('returCoretanModalBody').innerHTML = items.map(r =>
+            `<tr data-open-nb="${esc(r.nb)}" title="Klik untuk buka preview ${esc(r.nb)}">` +
+                `<td><span class="b-rtr">${esc(r.nb)}</span></td>` +
+                `<td><span class="b-inv">${esc(r.bw)}</span></td>` +
+                `<td class="cust">${esc(r.nc || r.kc || '-')}</td>` +
+                `<td class="r">Rp ${fmt(r.jm)}</td>` +
+            `</tr>`
+        ).join('');
+    }
+
+    function checkReturCoretan() {
+        if (S.type !== 'sas' || !S.returCoretan.length) return;
         const c = S.cols || DEFAULT_SAS_COLS;
         if ($('lblReturCoretanCol')) $('lblReturCoretanCol').textContent = `noinvoice (${c.bw})`;
+        if ($('lblReturCoretanCount')) $('lblReturCoretanCount').textContent = `${S.returCoretan.length.toLocaleString('id-ID')} Nota Retur`;
         if ($('thReturCoretanNb')) $('thReturCoretanNb').textContent = `No. Bukti Retur (${c.nb})`;
         if ($('thReturCoretanInv')) $('thReturCoretanInv').textContent = `Nota Asli (${c.bw})`;
-        $('returCoretanModalBody').innerHTML = list.map(r =>
-            `<tr><td class="c"><strong>${esc(r.nb)}</strong></td><td class="c" style="color:#dc3545"><strong>${esc(r.bw)}</strong></td></tr>`
-        ).join('');
+        $('returCoretanSearch').value = '';
+        renderReturCoretanRows('');
         modal('returCoretanModal', true);
+    }
+
+    function exportReturCoretan() {
+        if (!S.returCoretan.length) return;
+        try {
+            const coTag = S.company ? '_' + S.company : '';
+            const title = `Daftar Retur Coretan SAS${S.company ? ' (' + S.company + ')' : ''}`;
+            const sub = `Dicetak: ${nowDateTime()} | Total: ${S.returCoretan.length} Nota Retur`;
+            const aoa = [[title], [sub], [], ['No', 'No Bukti Retur', 'Nota Asli (noinvoice)', 'Tgl Bukti', 'Kode Customer', 'Nama Customer', 'Gudang', 'Total Retur']];
+            let totalSum = 0;
+            S.returCoretan.forEach((r, i) => {
+                totalSum += (r.jm || 0);
+                aoa.push([i + 1, r.nb, r.bw, r.tg, r.kc, r.nc, r.gd, r.jm]);
+            });
+            aoa.push(['', 'TOTAL', '', '', '', '', '', totalSum]);
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const widths = [5, 16, 18, 12, 14, 30, 12, 16];
+            const lastR = aoa.length - 1;
+            ws['!merges'] = [{ s:{r:0,c:0}, e:{r:0,c:7} }, { s:{r:1,c:0}, e:{r:1,c:7} }];
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = 0; R <= range.e.r; R++) {
+                for (let C = 0; C <= range.e.c; C++) {
+                    const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
+                    if (!cell) continue;
+                    const isHead = R === 3, isTot = R === lastR;
+                    cell.s = { font: { name: 'Calibri', sz: R === 0 ? 15 : 11, bold: R === 0 || isHead || isTot } };
+                    if (R >= 3) {
+                        cell.s.border = BORDER;
+                        if (isHead) {
+                            cell.s.fill = { fgColor: { rgb: 'FEE2E2' } };
+                            cell.s.alignment = { horizontal: 'center', vertical: 'center' };
+                        } else if (isTot) {
+                            cell.s.fill = { fgColor: { rgb: 'F3F4F6' } };
+                        }
+                        if (R > 3 && C === 7) cell.z = '#,##0';
+                    }
+                }
+            }
+            ws['!cols'] = widths.map(wch => ({ wch }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'ReturCoretan');
+            const name = `RETUR_CORETAN${coTag}_${todayStamp()}.xlsx`;
+            XLSX.writeFile(wb, name);
+            status('success', `Sukses! Daftar ${S.returCoretan.length} Retur Coretan diunduh ke ${name}.`);
+        } catch (err) {
+            console.error(err);
+            status('error', 'Gagal mengunduh daftar Retur Coretan.');
+        }
+    }
+
+    function copyReturCoretan() {
+        if (!S.returCoretan.length) return;
+        const lines = ['No Bukti Retur\tNota Asli\tCustomer\tTotal Retur']
+            .concat(S.returCoretan.map(r => `${r.nb}\t${r.bw}\t${r.nc || r.kc}\t${r.jm}`));
+        const txt = lines.join('\n');
+        const btn = $('btnCopyReturCoretan');
+        const markCopied = () => {
+            btn.textContent = '✓ Tersalin!';
+            setTimeout(() => { btn.textContent = 'Salin Daftar'; }, 1800);
+        };
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(txt).then(markCopied).catch(() => {});
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            if (typeof ta.select === 'function') ta.select();
+            try { if (typeof document.execCommand === 'function') document.execCommand('copy'); } catch (e) {}
+            ta.remove();
+            markCopied();
+        }
     }
 
     // === UPLOAD ===
@@ -1533,13 +1704,14 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     function resetAll() {
         if (!confirm('Reset semua data? Semua file dihapus dan kunci tab dibuka.')) return;
         sessionStorage.removeItem(STORE_KEY);
-        S.rows = []; S.byNb = new Map(); S.divList = []; S.uniqueNb = []; S.nbIdx = new Map(); S.exported.clear(); S.prefix = '';
+        S.rows = []; S.byNb = new Map(); S.divList = []; S.uniqueNb = []; S.nbIdx = new Map(); S.exported.clear(); S.prefix = ''; S.returCoretan = [];
         S.cols = { ...DEFAULT_SAS_COLS };
         S.focus = -1; S.type = 'sas'; S.company = '';
         $('mainTitle').innerHTML = 'Konverter SAS &rarr; Import Item';
         $('chkIncludePpn').checked = false; $('chkShowHargaLsn').checked = false;
         $('jnstranDropdown').value = 'ALL'; $('noBuktiInput').value = '';
         $('summaryBox').style.display = 'none'; $('previewBox').style.display = 'none';
+        $('btnOpenReturCoretan').classList.add('hidden');
         $('summaryGrid').classList.remove('hidden'); $('summaryTop').classList.remove('collapsed'); $('btnToggleSummary').innerHTML = '&#8722; Lipat';
         $('lblExportedBadge').classList.add('hidden');
         $('navBar').classList.add('hidden'); $('btnPrevNota').disabled = true; $('btnNextNota').disabled = true;
@@ -1558,6 +1730,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     Object.entries(SRC).forEach(([t, c]) => $(c.input).addEventListener('change', e => handleUpload(t, e.target)));
     $('jnstranDropdown').addEventListener('change', () => { refresh(); saveState(); });
     $('summaryBox').addEventListener('click', e => {
+        if (e.target.id === 'btnOpenReturCoretan') { checkReturCoretan(); return; }
         if (e.target.id === 'btnToggleSummary') {
             const collapsed = $('summaryGrid').classList.toggle('hidden');
             $('summaryTop').classList.toggle('collapsed', collapsed);
@@ -1600,6 +1773,21 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         el.addEventListener('dblclick', () => { pickCompanyOption(el.dataset.pick); confirmCompanyChoice(); });
     });
     $('btnConfirmCompany').addEventListener('click', confirmCompanyChoice);
+    $('returCoretanSearch').addEventListener('input', e => renderReturCoretanRows(e.target.value));
+    $('btnExportReturCoretan').addEventListener('click', exportReturCoretan);
+    $('btnCopyReturCoretan').addEventListener('click', copyReturCoretan);
+    $('returCoretanModalBody').addEventListener('click', e => {
+        const tr = e.target.closest('tr[data-open-nb]');
+        if (!tr) return;
+        const nb = tr.dataset.openNb;
+        modal('returCoretanModal', false);
+        if ($('jnstranDropdown').value === 'ISJ') $('jnstranDropdown').value = 'ALL';
+        if (S.prefix && !nb.startsWith(S.prefix)) S.prefix = '';
+        $('noBuktiInput').value = nb;
+        refresh(true);
+        focusNoBuktiQuiet();
+        saveState();
+    });
     $('mainTitle').addEventListener('click', e => {
         if (e.target && e.target.id === 'btnSwitchCompany' && S.rows.length) openCompanyModal();
     });
