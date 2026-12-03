@@ -76,27 +76,42 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 .close{color:#888;font-size:26px;font-weight:700;cursor:pointer;line-height:1}.close:hover{color:#000}
 #printArea{display:none}
 @media print{
-    @page{size:A4 landscape;margin:10mm}
+    @page{
+        size:A4 landscape;
+        margin:10mm 10mm 13mm 10mm;
+        @bottom-left{content:"Konverter SAS (Offline)";font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#555}
+        @bottom-right{content:"Halaman " counter(page) " dari " counter(pages);font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#333}
+    }
     body{background:#fff;padding:0;margin:0;display:block;color:#000}
     .container,.modal{display:none!important}
-    #printArea{display:block!important;width:100%;font-family:'Segoe UI',Tahoma,sans-serif;color:#000}
-    #printArea .pr-title{font-size:16px;font-weight:700;margin:0 0 2px}
-    #printArea .pr-meta{font-size:11px;color:#333;margin:0 0 8px;display:flex;justify-content:space-between;gap:12px}
-    #printArea table{width:100%;border-collapse:collapse;font-size:10.5px}
-    #printArea thead{display:table-header-group}
-    #printArea tr{page-break-inside:avoid;break-inside:avoid}
-    #printArea th,#printArea td{border:1px solid #222;padding:4px 6px;white-space:normal;word-break:break-word;vertical-align:middle}
-    #printArea th{background:#e9ecef!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center;font-weight:700;position:static}
-    #printArea td.nw{white-space:nowrap}
-    #printArea td.blank-col{min-width:62px}
-    #printArea tr.pr-tot td{font-weight:700;background:#f3f4f6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    #printArea{display:block!important;width:100%;font-family:Arial,Helvetica,sans-serif;color:#000;line-height:1.25}
+    #printArea .cr-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:6px;margin-bottom:8px;border-bottom:2px solid #000}
+    #printArea .cr-co{font-size:10pt;font-weight:700;letter-spacing:.4px;margin:0 0 2px;text-transform:uppercase}
+    #printArea .cr-title{font-size:13.5pt;font-weight:700;letter-spacing:.3px;margin:0 0 3px;text-transform:uppercase}
+    #printArea .cr-sub{font-size:8.5pt;color:#222;margin:0}
+    #printArea .cr-meta{border-collapse:collapse;font-size:8.5pt;width:auto}
+    #printArea .cr-meta td{border:0;padding:1px 0 1px 8px;white-space:nowrap}
+    #printArea .cr-meta td.k{color:#333;text-align:right;padding-right:4px}
+    #printArea .cr-meta td.v{font-weight:700;text-align:left}
+    #printArea table.cr-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt}
+    #printArea table.cr-tbl thead{display:table-header-group}
+    #printArea table.cr-tbl tr{page-break-inside:avoid;break-inside:avoid}
+    #printArea table.cr-tbl th,#printArea table.cr-tbl td{border:0.6px solid #444;padding:3.5px 5px;white-space:normal;word-break:break-word;vertical-align:middle}
+    #printArea table.cr-tbl th{background:#efefef!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center;font-weight:700;border-top:1.5px solid #000;border-bottom:1.5px solid #000;position:static}
+    #printArea table.cr-tbl td.nw{white-space:nowrap}
+    #printArea table.cr-tbl td.nb{white-space:nowrap;font-weight:600}
+    #printArea table.cr-tbl td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    #printArea table.cr-tbl tr.cr-tot td{font-weight:700;background:#f2f2f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-top:1.5px solid #000;border-bottom:3px double #000;padding:5px}
+    #printArea .cr-sign{display:flex;justify-content:space-between;gap:24px;margin-top:18px;page-break-inside:avoid;break-inside:avoid;font-size:8.5pt}
+    #printArea .cr-sign-box{flex:1;text-align:center}
+    #printArea .cr-sign-line{margin-top:44px;border-top:1px solid #222;width:72%;margin-left:auto;margin-right:auto;padding-top:3px;color:#333}
 }
 </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.5 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.6 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -1120,48 +1135,66 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         }
     }
 
-    // === PRINT LANGSUNG REKAP FILE ===
+    // === PRINT LANGSUNG REKAP FILE (GAYA CRYSTAL REPORTS) ===
     function printRekap() {
         if (!S.rows.length) return alert('Silakan pilih dan upload file terlebih dahulu.');
         try {
             const { rekap, per, jt, cfg, mut } = collectRekapData();
             if (!rekap.length) return status('error', 'Gagal mencetak! Data tidak ditemukan untuk filter tersebut.');
 
-            let headHtml, rowsHtml, footHtml;
+            let colGroup, headHtml, rowsHtml, footHtml;
             let totalSum = 0;
             rekap.forEach(r => { totalSum += (r.jm || 0); });
 
             if (mut) {
-                headHtml = '<tr><th>No</th><th>Grp Gudang</th><th>Gudang Asal</th><th>Gudang Tujuan</th><th>No Bukti Mutasi</th><th>Jumlah</th><th>Tgl Mutasi</th></tr>';
+                colGroup = '<colgroup><col style="width:5%"><col style="width:11%"><col style="width:18%"><col style="width:24%"><col style="width:16%"><col style="width:15%"><col style="width:11%"></colgroup>';
+                headHtml = '<tr><th>No</th><th>Grp Gudang</th><th>Gudang Asal</th><th>Gudang Tujuan</th><th>No. Bukti Mutasi</th><th>Jumlah</th><th>Tgl Mutasi</th></tr>';
                 rowsHtml = rekap.map((r, i) =>
-                    `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nw">${esc(r.nb)}</td><td class="r nw">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.tg)}</td></tr>`
+                    `<tr><td class="c nw">${i + 1}</td><td class="c nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.tg)}</td></tr>`
                 ).join('');
-                footHtml = `<tr class="pr-tot"><td colspan="5" class="r">TOTAL (${rekap.length} Nota)</td><td class="r nw">${fmt(totalSum)}</td><td></td></tr>`;
+                footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td></td></tr>`;
             } else if (jt === 'RTR') {
-                headHtml = '<tr><th>No</th><th>kdcust</th><th>nmcust</th><th>alamat_kirim</th><th>nobukti</th><th>total_inv</th><th>kdgudang</th><th>NO RTR</th></tr>';
+                colGroup = '<colgroup><col style="width:4%"><col style="width:8%"><col style="width:21%"><col style="width:26%"><col style="width:12%"><col style="width:11%"><col style="width:7%"><col style="width:11%"></colgroup>';
+                headHtml = '<tr><th>No</th><th>Kode Cust</th><th>Nama Customer</th><th>Alamat Kirim</th><th>No. Bukti</th><th>Total Invoice</th><th>Gudang</th><th>No. RTR</th></tr>';
                 rowsHtml = rekap.map((r, i) =>
-                    `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nw">${esc(r.nb)}</td><td class="r nw">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td class="blank-col"></td></tr>`
+                    `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td></td></tr>`
                 ).join('');
-                footHtml = `<tr class="pr-tot"><td colspan="5" class="r">TOTAL (${rekap.length} Nota)</td><td class="r nw">${fmt(totalSum)}</td><td colspan="2"></td></tr>`;
+                footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td colspan="2"></td></tr>`;
             } else {
-                headHtml = '<tr><th>No</th><th>kdcust</th><th>nmcust</th><th>alamat_kirim</th><th>nobukti</th><th>total_inv</th><th>kdgudang</th><th>NO SO</th><th>NO SJ</th><th>NO SI</th></tr>';
+                colGroup = '<colgroup><col style="width:4%"><col style="width:8%"><col style="width:19%"><col style="width:23%"><col style="width:11%"><col style="width:10%"><col style="width:7%"><col style="width:6%"><col style="width:6%"><col style="width:6%"></colgroup>';
+                headHtml = '<tr><th>No</th><th>Kode Cust</th><th>Nama Customer</th><th>Alamat Kirim</th><th>No. Bukti</th><th>Total Invoice</th><th>Gudang</th><th>No. SO</th><th>No. SJ</th><th>No. SI</th></tr>';
                 rowsHtml = rekap.map((r, i) =>
-                    `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nw">${esc(r.nb)}</td><td class="r nw">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td class="blank-col"></td><td class="blank-col"></td><td class="blank-col"></td></tr>`
+                    `<tr><td class="c nw">${i + 1}</td><td class="nw">${esc(r.kc)}</td><td>${esc(r.nc)}</td><td>${esc(r.al)}</td><td class="nb">${esc(r.nb)}</td><td class="num">${fmt(r.jm || 0)}</td><td class="c nw">${esc(r.gd || '')}</td><td></td><td></td><td></td></tr>`
                 ).join('');
-                footHtml = `<tr class="pr-tot"><td colspan="5" class="r">TOTAL (${rekap.length} Nota)</td><td class="r nw">${fmt(totalSum)}</td><td colspan="4"></td></tr>`;
+                footHtml = `<tr class="cr-tot"><td colspan="5" class="r">GRAND TOTAL (${rekap.length} Nota)</td><td class="num">${fmt(totalSum)}</td><td colspan="4"></td></tr>`;
             }
 
-            const filterTags = [];
-            if (S.company) filterTags.push(S.company);
-            if (jt !== 'ALL') filterTags.push(`Jenis: ${jt}`);
-            if (S.prefix) filterTags.push(`Prefix: ${S.prefix}`);
-            const subLeft = `Periode: ${esc(per)}${filterTags.length ? ' | ' + esc(filterTags.join(' | ')) : ''}`;
-            const subRight = `Total: ${rekap.length} Nota | Dicetak: ${esc(nowDateTime())}`;
+            const coName = S.company === 'API' ? 'PT. ASIA PARAMITA INDAH (API)' : (S.company ? `PERUSAHAAN: ${S.company}` : '');
+            const rptTitle = !mut && jt === 'RTR' ? 'LAPORAN REKAP RETUR SAS' : `LAPORAN ${cfg.title.toUpperCase()}`;
+            const filterParts = [`Periode : ${per}`];
+            if (jt !== 'ALL') filterParts.push(`Jenis : ${jt}`);
+            if (S.prefix) filterParts.push(`Prefix : ${S.prefix}`);
+            const divs = checkedDivs();
+            if (divs && S.divList.length && divs.size < S.divList.length) filterParts.push(`Divisi : ${Array.from(divs).join(', ')}`);
 
             $('printArea').innerHTML =
-                `<div class="pr-title">${esc(cfg.title)}${S.company ? ' (' + esc(S.company) + ')' : ''}</div>` +
-                `<div class="pr-meta"><span>${subLeft}</span><span>${subRight}</span></div>` +
-                `<table><thead>${headHtml}</thead><tbody>${rowsHtml}${footHtml}</tbody></table>`;
+                `<div class="cr-head">` +
+                    `<div>` +
+                        (coName ? `<div class="cr-co">${esc(coName)}</div>` : '') +
+                        `<div class="cr-title">${esc(rptTitle)}</div>` +
+                        `<div class="cr-sub">${esc(filterParts.join('  |  '))}</div>` +
+                    `</div>` +
+                    `<table class="cr-meta">` +
+                        `<tr><td class="k">Tgl Cetak :</td><td class="v">${esc(nowDateTime())}</td></tr>` +
+                        `<tr><td class="k">Jml Nota :</td><td class="v">${rekap.length.toLocaleString('id-ID')} Nota</td></tr>` +
+                    `</table>` +
+                `</div>` +
+                `<table class="cr-tbl">${colGroup}<thead>${headHtml}</thead><tbody>${rowsHtml}${footHtml}</tbody></table>` +
+                `<div class="cr-sign">` +
+                    `<div class="cr-sign-box">Dibuat Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+                    `<div class="cr-sign-box">Diperiksa Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+                    `<div class="cr-sign-box">Disetujui Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+                `</div>`;
 
             status('success', `Menyiapkan cetak Rekap (${rekap.length} nota)...`);
             window.print();
