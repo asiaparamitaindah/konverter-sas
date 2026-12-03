@@ -39,12 +39,34 @@ button{color:#fff;border:0;padding:12px 18px;font-size:15px;border-radius:4px;cu
 .processing{background:#fff3cd;color:#856404;display:block!important}
 .spinner{border:4px solid #f3f3f3;border-top:4px solid #28a745;border-radius:50%;width:32px;height:32px;animation:spin 1s linear infinite;margin:14px auto;display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
-.summary{background:#e8f4fd;border:1px solid #bbeeeb;padding:12px;border-radius:6px;text-align:left;font-size:13px;margin-bottom:16px;display:none}
-.summary-title{font-weight:700;color:#1d4ed8;margin-bottom:6px}
-.badge{display:inline-block;background:#fff;padding:4px 9px;margin:3px;border-radius:4px;border:1px solid #d0e1fd;font-weight:700;cursor:pointer;user-select:none;transition:.15s}
-.badge:hover{background:#dbeafe;border-color:#93c5fd}
-.badge.active{background:#007bff;color:#fff;border-color:#007bff}
-.badge-clear{background:#f8f9fa;color:#555;border-color:#ccc;font-weight:600}
+.summary{background:#e8f4fd;border:1px solid #b8dff8;padding:13px 14px;border-radius:8px;text-align:left;font-size:13px;margin-bottom:16px;display:none}
+.s-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.s-top.collapsed{margin-bottom:0}
+.summary-title{font-weight:700;color:#1d4ed8;font-size:13.5px}
+.summary-title span{font-weight:400;color:#475569;font-size:12px}
+.s-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-total{background:#1d4ed8;color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px}
+.btn-mini{background:#fff;color:#475569;border:1px solid #cbd5e1;border-radius:4px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer;width:auto;margin-top:0;line-height:1.3}
+.btn-mini:hover{background:#f1f5f9;border-color:#94a3b8;color:#1e293b}
+.grp-block{display:flex;flex-direction:column;gap:8px}
+.grp-row{display:flex;align-items:flex-start;gap:10px;background:rgba(255,255,255,.72);padding:8px 10px;border-radius:6px;border:1px solid #d4e6f9}
+.grp-row.rtr-row{background:#fff6f6;border-color:#f8d7da}
+.grp-lbl{min-width:118px;font-weight:700;font-size:12px;padding-top:4px;white-space:nowrap}
+.grp-lbl.isj-t{color:#1d4ed8}
+.grp-lbl.rtr-t{color:#b91c1c}
+.grp-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #bfdbfe;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:700;color:#1e3a8a;cursor:pointer;user-select:none;transition:.15s}
+.chip:hover{background:#dbeafe;border-color:#60a5fa}
+.chip .cn{background:#eff6ff;color:#1d4ed8;padding:1px 6px;border-radius:99px;font-size:11px;font-variant-numeric:tabular-nums}
+.chip.r{border-color:#fecaca;color:#991b1b}
+.chip.r:hover{background:#fee2e2;border-color:#f87171}
+.chip.r .cn{background:#fee2e2;color:#b91c1c}
+.chip.done{background:#f0fdf4;border-color:#86efac;color:#166534}
+.chip.done .cn{background:#dcfce7;color:#15803d}
+.chip.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.chip.active .cn{background:rgba(255,255,255,.24);color:#fff}
+.chip.r.active{background:#dc2626;border-color:#dc2626;color:#fff}
+.chip.r.active .cn{background:rgba(255,255,255,.24);color:#fff}
 .preview{background:#f9fafb;border:1px solid #e5e7eb;padding:14px;border-radius:6px;text-align:left;font-size:13px;margin-top:18px;display:none;flex-direction:column}
 .scroll{max-height:260px;overflow:auto;margin:8px 0;border:1px solid #e5e7eb;background:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -111,7 +133,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.7 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.8 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -128,8 +150,15 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     <div id="sharedControls">
         <div id="loadingSpinner" class="spinner"></div>
         <div id="summaryBox" class="summary">
-            <div class="summary-title">Ringkasan No Bukti Ditemukan <span style="font-weight:400;color:#555">(klik prefix untuk filter):</span></div>
-            <div id="summaryGrid"></div>
+            <div class="s-top" id="summaryTop">
+                <div class="summary-title">Ringkasan No Bukti <span>(klik prefix untuk filter)</span></div>
+                <div class="s-actions">
+                    <span class="pill-total" id="summaryTotalPill">Total: 0 Nota</span>
+                    <button type="button" class="btn-mini hidden" id="btnClearPrefix" data-pref="">Semua</button>
+                    <button type="button" class="btn-mini" id="btnToggleSummary">&#8722; Lipat</button>
+                </div>
+            </div>
+            <div id="summaryGrid" class="grp-block"></div>
         </div>
 
         <div class="form-group">
@@ -710,34 +739,66 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         });
     }
 
-    function refresh() {
+    function renderSummaryUi(prefGroups, totalAll) {
+        const isjList = Object.entries(prefGroups.isj).sort((a, b) => a[0].localeCompare(b[0]));
+        const rtrList = Object.entries(prefGroups.rtr).sort((a, b) => a[0].localeCompare(b[0]));
+        const hasAny = isjList.length > 0 || rtrList.length > 0;
+        $('summaryTotalPill').textContent = `Total: ${totalAll.toLocaleString('id-ID')} Nota`;
+        $('btnClearPrefix').classList.toggle('hidden', !S.prefix);
+
+        const mkChip = ([p, nbs], isRtr) => {
+            const c = nbs.length;
+            let done = 0;
+            for (let i = 0; i < c; i++) if (S.exported.has(nbs[i])) done++;
+            const allDone = c > 0 && done === c;
+            const cls = `chip${isRtr ? ' r' : ''}${S.prefix === p ? ' active' : (allDone ? ' done' : '')}`;
+            const title = done ? `${p}: ${c} nota (${done} sudah di-export)` : `${p}: ${c} nota`;
+            return `<span class="${cls}" data-pref="${esc(p)}" title="${esc(title)}">${allDone ? '&#10003; ' : ''}${esc(p)} <span class="cn">${c}</span></span>`;
+        };
+
+        const parts = [];
+        if (isjList.length) {
+            const sum = isjList.reduce((acc, [, a]) => acc + a.length, 0);
+            const lbl = isMut() ? `Mutasi (${sum.toLocaleString('id-ID')})` : `Penjualan (${sum.toLocaleString('id-ID')})`;
+            parts.push(`<div class="grp-row"><div class="grp-lbl isj-t">${lbl}</div><div class="grp-chips">${isjList.map(e => mkChip(e, false)).join('')}</div></div>`);
+        }
+        if (rtrList.length) {
+            const sum = rtrList.reduce((acc, [, a]) => acc + a.length, 0);
+            parts.push(`<div class="grp-row rtr-row"><div class="grp-lbl rtr-t">Retur (${sum.toLocaleString('id-ID')})</div><div class="grp-chips">${rtrList.map(e => mkChip(e, true)).join('')}</div></div>`);
+        }
+        $('summaryGrid').innerHTML = parts.join('');
+        $('summaryBox').style.display = hasAny ? 'block' : 'none';
+    }
+
+    function refresh(skipSug = false) {
         const jt = $('jnstranDropdown').value;
         const divs = checkedDivs();
-        const pref = {};
+        const prefSet = new Set();
+        const prefGroups = { isj: {}, rtr: {} };
         const allMatching = [];
 
         S.byNb.forEach((bucket, nb) => {
-            if (!bucket.some(r => matchRow(r, jt, divs, false))) return;
+            const matched = bucket.filter(r => matchRow(r, jt, divs, false));
+            if (!matched.length) return;
             allMatching.push(nb);
             if (nb.length >= 3) {
                 const p = nb.slice(0, 3);
-                pref[p] = (pref[p] || 0) + 1;
+                prefSet.add(p);
+                const isRtr = !isMut() && matched.some(r => r.jt === 'RTR');
+                const grp = isRtr ? prefGroups.rtr : prefGroups.isj;
+                (grp[p] ||= []).push(nb);
             }
         });
 
-        if (S.prefix && !pref[S.prefix]) S.prefix = '';
+        if (S.prefix && !prefSet.has(S.prefix)) S.prefix = '';
         const list = S.prefix ? allMatching.filter(nb => nb.startsWith(S.prefix)) : allMatching;
 
         S.uniqueNb = list;
         S.nbIdx = new Map();
         list.forEach((nb, i) => S.nbIdx.set(nb, i));
-        const entries = Object.entries(pref);
-        const clearBtn = S.prefix ? `<span class="badge badge-clear" data-pref="">Semua (${allMatching.length})</span>` : '';
-        $('summaryGrid').innerHTML = clearBtn + entries.map(([p, c]) =>
-            `<span class="badge${S.prefix === p ? ' active' : ''}" data-pref="${esc(p)}">${esc(p)}: ${c} Nota</span>`
-        ).join('');
-        $('summaryBox').style.display = entries.length ? 'block' : 'none';
-        onNoBuktiInput();
+        renderSummaryUi(prefGroups, allMatching.length);
+        if (skipSug) renderPreview();
+        else onNoBuktiInput();
     }
 
     function updateNavUi() {
@@ -1125,7 +1186,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             const ts = nowDateTime();
             exportedNbs.forEach(x => S.exported.set(x, ts));
             saveState();
-            renderPreview();
+            refresh(true);
             status('success', `Sukses! ${items.length} baris diekspor ke ${name}.`);
         } catch (err) {
             console.error(err);
@@ -1372,6 +1433,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         $('chkIncludePpn').checked = false; $('chkShowHargaLsn').checked = false;
         $('jnstranDropdown').value = 'ALL'; $('noBuktiInput').value = '';
         $('summaryBox').style.display = 'none'; $('previewBox').style.display = 'none';
+        $('summaryGrid').classList.remove('hidden'); $('summaryTop').classList.remove('collapsed'); $('btnToggleSummary').innerHTML = '&#8722; Lipat';
         $('lblExportedBadge').classList.add('hidden');
         $('navBar').classList.add('hidden'); $('btnPrevNota').disabled = true; $('btnNextNota').disabled = true;
         $('btnExportLog').classList.add('hidden');
@@ -1388,7 +1450,13 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     Object.entries(SRC).forEach(([t, c]) => $(c.input).addEventListener('change', e => handleUpload(t, e.target)));
     $('jnstranDropdown').addEventListener('change', () => { refresh(); saveState(); });
-    $('summaryGrid').addEventListener('click', e => {
+    $('summaryBox').addEventListener('click', e => {
+        if (e.target.id === 'btnToggleSummary') {
+            const collapsed = $('summaryGrid').classList.toggle('hidden');
+            $('summaryTop').classList.toggle('collapsed', collapsed);
+            $('btnToggleSummary').innerHTML = collapsed ? '+ Buka' : '&#8722; Lipat';
+            return;
+        }
         const b = e.target.closest('[data-pref]');
         if (!b) return;
         const p = b.dataset.pref;
