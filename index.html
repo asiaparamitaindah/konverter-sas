@@ -96,7 +96,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.4 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.5 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -356,13 +356,29 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 
     // === DETEKSI KOLOM OTOMATIS BERDASARKAN HEADER ===
     const normHdr = (v) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const isHeaderRec = (nb, jt, kc, kb) => {
+        const n = normHdr(nb), j = normHdr(jt), k = normHdr(kc), b = normHdr(kb);
+        return n === 'nobukti' || n === 'nobuktimutasi' || j === 'jnstran' || j === 'jenistransaksi' ||
+            (k === 'kdcust' && b === 'kdbrg') || (k === 'kodecustomer' && b === 'kodebarang');
+    };
 
-    function detectCols(row0, type) {
+    function detectCols(raw, type) {
         const mut = type !== 'sas';
-        const entries = Object.entries(row0 || {}).map(([k, v]) => [k, normHdr(v)]);
-        const kb0 = str(row0, mut ? 'J' : 'AF').toLowerCase();
-        const isHeader = kb0 === 'kdbrg' || kb0.includes('kode') ||
-            entries.some(([, h]) => h === 'kdbrg' || h === 'kodebarang' || h === 'nobukti' || h === 'jnstran' || h === 'qtypcs');
+        const rowsArr = Array.isArray(raw) ? raw : [raw];
+        const scanLimit = Math.min(rowsArr.length, 20);
+        let hdrIdx = -1, entries = [];
+        for (let i = 0; i < scanLimit; i++) {
+            const row = rowsArr[i] || {};
+            const ent = Object.entries(row).map(([k, v]) => [k, normHdr(v)]);
+            const kb0 = str(row, mut ? 'J' : 'AF').toLowerCase();
+            if (kb0 === 'kdbrg' || kb0.includes('kode') ||
+                ent.some(([, h]) => h === 'kdbrg' || h === 'kodebarang' || h === 'nobukti' || h === 'jnstran' || h === 'qtypcs')) {
+                hdrIdx = i;
+                entries = ent;
+                break;
+            }
+        }
+        const isHeader = hdrIdx >= 0;
 
         const map = new Map();
         if (isHeader) {
@@ -382,7 +398,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 
         if (mut) {
             return {
-                start: isHeader ? 1 : 0,
+                start: isHeader ? hdrIdx + 1 : 0,
                 jt: pick(['jnstran','jenistransaksi'], 'A'),
                 nb: pick(['nobukti'], 'B'),
                 tg: pick(['tgbukti','tglbukti','tglmutasi'], 'C'),
@@ -395,7 +411,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             };
         }
         return {
-            start: isHeader ? 1 : 0,
+            start: isHeader ? hdrIdx + 1 : 0,
             jt: pick(['jnstran','jenistransaksi'], 'C'),
             nb: pick(['nobukti'], 'D'),
             tg: pick(['tgbukti','tglbukti','tanggal'], 'E'),
@@ -424,13 +440,16 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     function compactSheet(raw, type) {
         if (!raw.length) return { rows: [], cols: { ...DEFAULT_SAS_COLS } };
         const mut = type !== 'sas';
-        const c = detectCols(raw[0], type);
+        const c = detectCols(raw, type);
 
         const out = [];
         for (let i = c.start; i < raw.length; i++) {
             const row = raw[i];
             const nb = str(row, c.nb).toUpperCase();
             if (!nb) continue;
+            const jt = str(row, c.jt).toUpperCase();
+            const kc = str(row, c.kc), kb = str(row, c.kb);
+            if (isHeaderRec(nb, jt, kc, kb)) continue;
 
             const qRaw = str(row, c.q);
             const q = qRaw === '' ? null : num(qRaw);
@@ -438,9 +457,9 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 
             if (mut) {
                 const rec = {
-                    jt: str(row, c.jt).toUpperCase(), nb, tg: fmtDate(row[c.tg]),
-                    kc: str(row, c.kc), nc: str(row, c.nc), al: str(row, c.al),
-                    jm: num(row[c.jm]), kb: str(row, c.kb), nm: str(row, c.nm),
+                    jt, nb, tg: fmtDate(row[c.tg]),
+                    kc, nc: str(row, c.nc), al: str(row, c.al),
+                    jm: num(row[c.jm]), kb, nm: str(row, c.nm),
                     o: num(row[c.o]), v: num(row[c.v]), q
                 };
                 if (type === 't2c') rec.f = str(row, c.f);
@@ -449,9 +468,9 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             } else {
                 const bRaw = str(row, c.b).toUpperCase();
                 const rec = {
-                    jt: str(row, c.jt).toUpperCase(), nb, tg: fmtDate(row[c.tg]),
-                    kc: str(row, c.kc), nc: str(row, c.nc), al: str(row, c.al),
-                    jm: num(row[c.jm]), kb: str(row, c.kb), nm: str(row, c.nm), q,
+                    jt, nb, tg: fmtDate(row[c.tg]),
+                    kc, nc: str(row, c.nc), al: str(row, c.al),
+                    jm: num(row[c.jm]), kb, nm: str(row, c.nm), q,
                     ah: num(row[c.ah]), an: num(row[c.an]), ao: num(row[c.ao])
                 };
                 if (bRaw === 'TRUE' || bRaw === '1') rec.b = 1;
@@ -517,7 +536,8 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             if (!raw) return;
             const d = JSON.parse(raw);
             if (!d || !Array.isArray(d.rows) || !d.rows.length) return;
-            S.rows = d.rows;
+            S.rows = d.rows.filter(r => r && !isHeaderRec(r.nb, r.jt, r.kc, r.kb));
+            if (!S.rows.length) return;
             S.type = SRC[d.type] ? d.type : 'sas';
             S.company = d.company || '';
             S.prefix = typeof d.prefix === 'string' ? d.prefix : '';
@@ -1029,7 +1049,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         const jt = $('jnstranDropdown').value, divs = checkedDivs();
         const rekap = [];
         S.byNb.forEach(bucket => {
-            const matched = bucket.filter(x => matchRow(x, jt, divs));
+            const matched = bucket.filter(x => !isHeaderRec(x.nb, x.jt, x.kc, x.kb) && matchRow(x, jt, divs));
             if (!matched.length) return;
             const first = matched[0];
             let jm = first.jm || 0;
