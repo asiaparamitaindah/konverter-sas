@@ -111,7 +111,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.6 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.7 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -997,6 +997,77 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         $('detailModalSubInfo').innerHTML = `<strong>Tanggal:</strong> ${esc(f.tg)} &nbsp;|&nbsp; <strong>Kode Gudang:</strong> ${esc(f.gd || '')} &nbsp;|&nbsp; <strong>Customer:</strong> ${esc(f.kc)} - ${esc(f.nc)} &nbsp;|&nbsp; <strong>Divisi:</strong> ${esc(f.dv || '')}`;
     }
 
+    // === BUNGKUS ULANG .XLS (BIFF8) KE CONTAINER MS-CFB STANDAR (BEBAS BUG MINISTREAM .NET/MASERP) ===
+    function buildStandardCfbXls(wb) {
+        const raw = new Uint8Array(XLSX.write(wb, { bookType: 'biff8', type: 'array' }));
+        const cfb = XLSX.CFB.read(raw, { type: 'array' });
+        const wbEntry = cfb && cfb.FileIndex ? cfb.FileIndex.find(f => f && /^workbook$/i.test(f.name)) : null;
+        if (!wbEntry || !wbEntry.content) return raw;
+
+        const src = wbEntry.content instanceof Uint8Array ? wbEntry.content : new Uint8Array(wbEntry.content);
+        const wbLen = Math.max(src.length, 4096); // >= 4096 byte agar tidak masuk MiniStream
+        const wbSectors = Math.ceil(wbLen / 512);
+        let numFat = 1;
+        while (numFat * 128 < 1 + numFat + wbSectors) numFat++;
+        if (numFat > 109) return raw; // Fallback aman untuk file ekstrem (> ~7 MB)
+
+        const totalSectors = 1 + numFat + wbSectors; // Sect 0: Dir, 1..numFat: FAT, sisanya: Workbook
+        const out = new Uint8Array((1 + totalSectors) * 512);
+        const dv = new DataView(out.buffer);
+        const u32 = (off, val) => dv.setUint32(off, val >>> 0, true);
+        const u16 = (off, val) => dv.setUint16(off, val & 0xffff, true);
+        const NOSTREAM = 0xFFFFFFFF, FREESECT = 0xFFFFFFFF, ENDOFCHAIN = 0xFFFFFFFE, FATSECT = 0xFFFFFFFD;
+
+        // 1. Header CFB v3 (512 byte)
+        out.set([0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1], 0);
+        u16(24, 0x003E); u16(26, 0x0003); u16(28, 0xFFFE);
+        u16(30, 9); u16(32, 6);
+        u32(40, 0); u32(44, numFat); u32(48, 0); u32(52, 0);
+        u32(56, 4096); u32(60, ENDOFCHAIN); u32(64, 0);
+        u32(68, ENDOFCHAIN); u32(72, 0);
+        for (let i = 0; i < 109; i++) u32(76 + i * 4, i < numFat ? (1 + i) : FREESECT);
+
+        // 2. Directory Sector (Sector 0 -> offset 512)
+        const writeDir = (idx, name, type, childId, startSect, size) => {
+            const base = 512 + idx * 128;
+            for (let i = 0; i < name.length; i++) u16(base + i * 2, name.charCodeAt(i));
+            u16(base + 64, name ? (name.length + 1) * 2 : 0);
+            out[base + 66] = type;
+            out[base + 67] = 1; // Black
+            u32(base + 68, NOSTREAM); u32(base + 72, NOSTREAM); u32(base + 76, childId);
+            u32(base + 116, startSect); u32(base + 120, size);
+        };
+        writeDir(0, 'Root Entry', 5, 1, ENDOFCHAIN, 0);
+        writeDir(1, 'Workbook', 2, NOSTREAM, 1 + numFat, wbLen);
+        writeDir(2, '', 0, NOSTREAM, 0, 0);
+        writeDir(3, '', 0, NOSTREAM, 0, 0);
+
+        // 3. FAT Sectors (Sector 1..numFat)
+        const fatBase = (1 + 1) * 512;
+        for (let i = 0; i < numFat * 128; i++) u32(fatBase + i * 4, FREESECT);
+        u32(fatBase + 0 * 4, ENDOFCHAIN); // Sector 0 = Directory
+        for (let i = 0; i < numFat; i++) u32(fatBase + (1 + i) * 4, FATSECT);
+        const wbStart = 1 + numFat;
+        for (let i = 0; i < wbSectors; i++) {
+            u32(fatBase + (wbStart + i) * 4, i + 1 < wbSectors ? (wbStart + i + 1) : ENDOFCHAIN);
+        }
+
+        // 4. Workbook Stream (Sector 1+numFat..)
+        out.set(src, (1 + wbStart) * 512);
+        return out;
+    }
+
+    function downloadBytes(bytes, filename, mime) {
+        const blob = new Blob([bytes], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
     // === EXPORT IMPORT ITEM ===
     function exportImportItem() {
         if (!S.rows.length) return alert('Silakan pilih file terlebih dahulu.');
@@ -1012,12 +1083,13 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             for (const r of source) {
                 if (!matchRow(r, jt, divs) || !r.kb || r.q === null) continue;
                 exportedNbs.add(r.nb);
+                const qtyVal = r.jt === 'RTR' ? Math.abs(r.q) : r.q;
                 items.push({
-                    'Kode Barang (50)': r.kb,
+                    'Kode Barang (50)': String(r.kb),
                     'Nama Barang (3)': '',
-                    'Qty': r.jt === 'RTR' ? Math.abs(r.q) : r.q,
-                    'Tipe Satuan (1/2/3)': 1,
-                    'Is Bonus (0/1)': r.b ? 1 : 0
+                    'Qty': String(qtyVal),
+                    'Tipe Satuan (1/2/3)': '1',
+                    'Is Bonus (0/1)': r.b ? '1' : '0'
                 });
             }
             if (!items.length) return status('error', 'Gagal ekspor! Data tidak ditemukan.');
@@ -1046,8 +1118,10 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'ImportItem');
             const coTag = S.company ? '_' + S.company : '';
-            const name = `ImportItem${coTag}_${nb ? nb.replace(/[^a-zA-Z0-9]/g, '_') : 'ALL' + (S.prefix ? '_' + S.prefix : '')}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.${$('formatDropdown').value}`;
-            XLSX.writeFile(wb, name);
+            const ext = $('formatDropdown').value;
+            const name = `ImportItem${coTag}_${nb ? nb.replace(/[^a-zA-Z0-9]/g, '_') : 'ALL' + (S.prefix ? '_' + S.prefix : '')}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.${ext}`;
+            if (ext === 'xls') downloadBytes(buildStandardCfbXls(wb), name, 'application/vnd.ms-excel');
+            else XLSX.writeFile(wb, name);
             const ts = nowDateTime();
             exportedNbs.forEach(x => S.exported.set(x, ts));
             saveState();
