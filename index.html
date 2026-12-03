@@ -135,7 +135,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.8 (Offline)</div>
+    <div class="version" id="appVersion">v2.3.9 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -178,14 +178,14 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         </div>
 
         <div class="form-group">
-            <label for="noBuktiInput">Filter No Bukti (Ketik atau pakai &#9664; / &#9654; untuk Preview):</label>
+            <label for="noBuktiInput">Filter No Bukti (Ketik atau pakai &#9664; / &#9654; atau panah keyboard &#8592; / &#8594;):</label>
             <div class="flex">
-                <button type="button" class="btn-nav" id="btnPrevNota" title="Nota sebelumnya" disabled>&#9664;</button>
+                <button type="button" class="btn-nav" id="btnPrevNota" title="Nota sebelumnya (Panah Kiri ←)" disabled>&#9664;</button>
                 <div class="flex-1">
                     <input type="text" id="noBuktiInput" placeholder="Contoh: DAM26060003" autocomplete="off">
                     <div id="suggestionBox" class="sugs"></div>
                 </div>
-                <button type="button" class="btn-nav" id="btnNextNota" title="Nota berikutnya" disabled>&#9654;</button>
+                <button type="button" class="btn-nav" id="btnNextNota" title="Nota berikutnya (Panah Kanan →)" disabled>&#9654;</button>
                 <button type="button" class="btn-g" id="btnDetailNota" style="margin-top:0;padding:10px 14px;width:auto">Lihat Detail Nota</button>
             </div>
             <div id="navBar" class="nav-bar hidden">
@@ -821,7 +821,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         const prefTag = S.prefix ? ` [${S.prefix}]` : '';
         $('navPosText').textContent = !total
             ? `0 nota sesuai filter${prefTag}`
-            : (idx >= 0 ? `Nota ${idx + 1} / ${total}${prefTag}` : `Total ${total} nota${prefTag} (klik ▶ untuk mulai)`);
+            : (idx >= 0 ? `Nota ${idx + 1} / ${total}${prefTag}` : `Total ${total} nota${prefTag} (klik ▶ atau tekan → untuk mulai)`);
         $('navExportedText').innerHTML = `Sudah di-export: <strong style="color:${done ? '#28a745' : '#555'}">${done} / ${total}</strong>`;
         if (S.exported.size > 0) {
             btnLog.textContent = `Download Log Export (${S.exported.size})`;
@@ -884,6 +884,13 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         }
     }
 
+    function tryArrowNav(e, dir) {
+        if (isAnyModalOpen() || !S.uniqueNb.length || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        stepNota(dir);
+    }
+
     function onNoBuktiKey(e) {
         const box = $('suggestionBox');
         const sugOpen = box.style.display === 'block';
@@ -900,6 +907,13 @@ tr.gtot{font-weight:700;background:#e8f4fd}
                 e.preventDefault();
                 if (typeof e.stopPropagation === 'function') e.stopPropagation();
                 (items[S.focus >= 0 ? S.focus : 0]).click();
+                return;
+            }
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            const nb = $('noBuktiInput').value.trim().toUpperCase();
+            if (e.altKey || (!sugOpen && (!nb || S.nbIdx.has(nb)))) {
+                tryArrowNav(e, e.key === 'ArrowRight' ? 1 : -1);
                 return;
             }
         }
@@ -1498,7 +1512,12 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     });
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') { modal('detailModal', false); modal('returCoretanModal', false); }
-        else if (e.key === 'Enter') {
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
+            if (e.altKey || !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) {
+                tryArrowNav(e, e.key === 'ArrowRight' ? 1 : -1);
+            }
+        } else if (e.key === 'Enter') {
             const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
             if (!['BUTTON', 'SELECT', 'INPUT', 'TEXTAREA', 'A'].includes(tag)) tryEnterExport(e);
         }
