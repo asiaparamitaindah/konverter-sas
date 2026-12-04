@@ -82,6 +82,38 @@ button{color:#fff;border:0;padding:12px 18px;font-size:15px;border-radius:4px;cu
 .btn-sec{background:#fff;border:1px solid #cbd5e1;color:#334155;border-radius:6px;padding:7px 12px;font-size:12px;font-weight:600;width:auto;margin-top:0}
 .btn-sec:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
 .rc-ok{display:inline-flex;align-items:center;gap:7px;width:auto;margin-top:0;padding:8px 16px;font-size:12.5px;border-radius:6px}
+.dt-modal{max-width:1120px;padding:0;border:1px solid #bfdbfe;border-radius:10px;overflow:hidden;text-align:left}
+.dt-head{background:#eff6ff;border-bottom:1px solid #bfdbfe;padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dt-hl{display:flex;align-items:center;gap:11px;min-width:0}
+.dt-ico{width:34px;height:34px;border-radius:50%;background:#2563eb;color:#fff;font-weight:900;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dt-ico.rtr{background:#dc2626}
+.dt-trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dt-head h3{margin:0;font-size:15.5px;color:#1e3a8a}
+.dt-nb{display:inline-block;background:#2563eb;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;font-family:Consolas,monospace}
+.dt-nb.rtr{background:#dc2626}
+.dt-sub{margin:2px 0 0;font-size:11.5px;color:#475569}
+.dt-hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.dt-opt{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;background:#fff;border:1px solid #bfdbfe;font-size:12px;font-weight:600;color:#1e3a8a;cursor:pointer;margin:0;user-select:none;transition:.15s}
+.dt-opt:hover{background:#dbeafe;border-color:#60a5fa}
+.dt-opt input{width:14px;height:14px;margin:0;cursor:pointer}
+.dt-meta{display:flex;flex-wrap:wrap;gap:7px;padding:10px 18px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.dt-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #dbe4ee;border-radius:6px;padding:4px 9px;font-size:12px;color:#1e293b}
+.dt-chip b{color:#64748b;font-weight:600;font-size:11px}
+.dt-chip.rtr{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.dt-chip.rtr b{color:#b91c1c}
+.dt-body{padding:14px 18px}
+.dt-scroll{max-height:420px;overflow:auto;border:1px solid #e2e8f0;border-radius:6px;background:#fff}
+.dt-foot{padding:12px 18px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.dt-fl{display:flex;gap:8px;flex-wrap:wrap}
+.dt-ok{display:inline-flex;align-items:center;gap:7px;width:auto;margin-top:0;padding:8px 16px;font-size:12.5px;border-radius:6px}
+.flt-grid{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:16px 0;text-align:left}
+.flt-col{flex:1;min-width:200px}
+.flt-col.date-col{flex:1.45;min-width:270px}
+.date-row{display:flex;align-items:center;gap:6px}
+.date-row input[type=date]{flex:1;min-width:0;padding:8px 9px;border:1px solid #ccc;border-radius:4px;font-size:13.5px;background:#fff;font-family:inherit;color:#333}
+.date-sep{font-size:12px;color:#64748b;font-weight:600;white-space:nowrap}
+.btn-clr-dt{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;border-radius:4px;width:auto;margin-top:0;padding:8px 11px;font-size:14px;line-height:1;font-weight:700}
+.btn-clr-dt:hover{background:#e2e8f0;color:#0f172a}
 .nav-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12px;color:#555}
 .nav-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .tag-ok{display:inline-block;background:#d4edda;color:#155724;border:1px solid #c3e6cb;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:middle}
@@ -179,6 +211,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     #printArea table.cr-tbl td.nw{white-space:nowrap}
     #printArea table.cr-tbl td.nb{white-space:nowrap;font-weight:600}
     #printArea table.cr-tbl td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    #printArea table.cr-tbl tr.cr-subtot td{font-weight:700;background:#fafafa!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-top:1px solid #666;padding:4px 5px}
     #printArea table.cr-tbl tr.cr-tot td{font-weight:700;background:#f2f2f2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border-top:1.5px solid #000;border-bottom:3px double #000;padding:5px}
     #printArea .cr-sign{display:flex;justify-content:space-between;gap:24px;margin-top:18px;page-break-inside:avoid;break-inside:avoid;font-size:8.5pt}
     #printArea .cr-sign-box{flex:1;text-align:center}
@@ -189,7 +222,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.3.13 (Offline)</div>
+    <div class="version" id="appVersion">v2.4.0 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -232,6 +265,22 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             <div id="divisiCheckboxes" class="checks"></div>
         </div>
 
+        <div id="extraFilters" class="flt-grid hidden">
+            <div id="gudangFilterWrap" class="flt-col hidden">
+                <label for="gudangDropdown">Filter Gudang (kdgudang):</label>
+                <select id="gudangDropdown"><option value="ALL">Semua Gudang</option></select>
+            </div>
+            <div id="dateFilterWrap" class="flt-col date-col hidden">
+                <label for="tglDari">Filter Rentang Tanggal:</label>
+                <div class="date-row">
+                    <input type="date" id="tglDari" title="Tanggal mulai (inklusif)">
+                    <span class="date-sep">s/d</span>
+                    <input type="date" id="tglSampai" title="Tanggal akhir (inklusif)">
+                    <button type="button" class="btn-clr-dt hidden" id="btnClearDate" title="Hapus filter tanggal">&times;</button>
+                </div>
+            </div>
+        </div>
+
         <div class="form-group">
             <label for="noBuktiInput">Filter No Bukti (Ketik atau pakai &#9664; / &#9654; atau panah keyboard &#8592; / &#8594;):</label>
             <div class="flex">
@@ -241,7 +290,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
                     <div id="suggestionBox" class="sugs"></div>
                 </div>
                 <button type="button" class="btn-nav" id="btnNextNota" title="Nota berikutnya (Panah Kanan →)" disabled>&#9654;</button>
-                <button type="button" class="btn-g" id="btnDetailNota" style="margin-top:0;padding:10px 14px;width:auto">Lihat Detail Nota</button>
+                <button type="button" class="btn-g" id="btnDetailNota" title="Lihat rincian nota (Alt+D)" style="margin-top:0;padding:10px 14px;width:auto">Lihat Detail Nota</button>
             </div>
             <div id="navBar" class="nav-bar hidden">
                 <span id="navPosText"></span>
@@ -323,18 +372,36 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 </div>
 
 <div id="detailModal" class="modal">
-    <div class="modal-box">
-        <div class="mhead">
-            <h3 style="margin:0">Detail Nota: <span id="detailModalNoBukti" style="color:#007bff"></span></h3>
-            <div class="mopts">
-                <label id="wrapShowHargaLsn"><input type="checkbox" id="chkShowHargaLsn"> Harga LSN</label>
-                <label id="wrapIncludePpn"><input type="checkbox" id="chkIncludePpn"> Include PPN</label>
+    <div class="modal-box dt-modal">
+        <div class="dt-head">
+            <div class="dt-hl">
+                <div class="dt-ico" id="detailModalIcon">&#8801;</div>
+                <div>
+                    <div class="dt-trow">
+                        <h3>Detail Nota</h3>
+                        <span class="dt-nb" id="detailModalNoBukti"></span>
+                    </div>
+                    <p class="dt-sub" id="detailModalSubtitle">Rincian item, harga, diskon, dan grand total nota</p>
+                </div>
+            </div>
+            <div class="dt-hr">
+                <label class="dt-opt" id="wrapShowHargaLsn"><input type="checkbox" id="chkShowHargaLsn"> Harga LSN</label>
+                <label class="dt-opt" id="wrapIncludePpn"><input type="checkbox" id="chkIncludePpn"> Include PPN</label>
                 <span class="close" data-close="detailModal">&times;</span>
             </div>
         </div>
-        <div id="detailModalSubInfo" style="margin-bottom:10px;font-size:14px;color:#555"></div>
-        <div class="scroll" style="max-height:450px">
-            <table><thead><tr id="detailModalHeadRow"></tr></thead><tbody id="detailModalBody"></tbody></table>
+        <div class="dt-meta" id="detailModalSubInfo"></div>
+        <div class="dt-body">
+            <div class="dt-scroll">
+                <table><thead><tr id="detailModalHeadRow"></tr></thead><tbody id="detailModalBody"></tbody></table>
+            </div>
+        </div>
+        <div class="dt-foot">
+            <div class="dt-fl">
+                <button type="button" class="btn-sec" id="btnExportDetailExcel">Download Excel Detail</button>
+                <button type="button" class="btn-sec" id="btnPrintDetail">Print 1 Nota</button>
+            </div>
+            <button type="button" class="btn-b dt-ok" data-close="detailModal">Tutup <span class="kbd">Esc</span></button>
         </div>
     </div>
 </div>
@@ -414,10 +481,17 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     };
 
     // State terkompresi + indeks O(1) di memori
+    const rowTsMap = new WeakMap();
     const S = {
         rows: [],           // Baris ringkas (hanya kolom yg dibutuhkan -> hemat 60-80% RAM & storage)
         byNb: new Map(),    // Index O(1): nobukti -> Row[]
         divList: [],        // Daftar unik divisi
+        gudangList: [],     // Daftar unik gudang (kdgudang)
+        dateMinIso: '',     // Tanggal minimum (YYYY-MM-DD)
+        dateMaxIso: '',     // Tanggal maksimum (YYYY-MM-DD)
+        fltGd: 'ALL',       // Cache filter gudang aktif
+        fltFromTs: NaN,     // Cache timestamp tgl mulai
+        fltToTs: NaN,       // Cache timestamp tgl akhir
         uniqueNb: [],       // Daftar nobukti sesuai filter aktif
         nbIdx: new Map(),   // Index O(1): nobukti -> posisi di uniqueNb
         exported: new Map(),// Map nobukti -> timestamp waktu export di sesi ini
@@ -427,7 +501,9 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         type: 'sas',
         company: '',
         pendingCompany: 'API',
-        returCoretan: []
+        returCoretan: [],
+        lastDetail: null,
+        printMode: 'rekap'
     };
 
     const $ = (id) => document.getElementById(id);
@@ -458,12 +534,22 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     }
 
     function dateTs(s) {
-        let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (s === undefined || s === null) return NaN;
+        const txt = String(s).trim();
+        if (!txt) return NaN;
+        let m = txt.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
         if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
-        m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+        m = txt.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
         if (m) return Date.UTC(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]);
-        const t = Date.parse(s);
-        return Number.isFinite(t) ? t : NaN;
+        const t = Date.parse(txt);
+        if (!Number.isFinite(t)) return NaN;
+        const d = new Date(t);
+        return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    }
+
+    function tsToIso(ts) {
+        const d = new Date(ts);
+        return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`;
     }
 
     let statusTimer = 0;
@@ -641,6 +727,8 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     function buildIndexes() {
         S.byNb = new Map();
         const divs = new Set();
+        const gds = new Set();
+        let minTs = Infinity, maxTs = -Infinity;
 
         for (let i = 0; i < S.rows.length; i++) {
             const r = S.rows[i];
@@ -648,8 +736,18 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             if (!bucket) { bucket = []; S.byNb.set(r.nb, bucket); }
             bucket.push(r);
             if (r.dv) divs.add(r.dv);
+            if (!isMut() && r.gd) gds.add(r.gd);
+            const ts = dateTs(r.tg);
+            if (Number.isFinite(ts)) {
+                rowTsMap.set(r, ts);
+                if (ts < minTs) minTs = ts;
+                if (ts > maxTs) maxTs = ts;
+            }
         }
         S.divList = Array.from(divs);
+        S.gudangList = Array.from(gds).sort((a, b) => a.localeCompare(b));
+        S.dateMinIso = Number.isFinite(minTs) ? tsToIso(minTs) : '';
+        S.dateMaxIso = Number.isFinite(maxTs) ? tsToIso(maxTs) : '';
         buildReturCoretanList();
     }
 
@@ -677,10 +775,59 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         }
     }
 
+    function syncExtraFilterCache() {
+        const gdEl = $('gudangDropdown'), fromEl = $('tglDari'), toEl = $('tglSampai');
+        S.fltGd = gdEl ? (gdEl.value || 'ALL') : 'ALL';
+        const fVal = fromEl ? fromEl.value : '', tVal = toEl ? toEl.value : '';
+        S.fltFromTs = fVal ? dateTs(fVal) : NaN;
+        S.fltToTs = tVal ? dateTs(tVal) : NaN;
+        const clr = $('btnClearDate');
+        if (clr) clr.classList.toggle('hidden', !fVal && !tVal);
+    }
+
+    function renderExtraFilters(savedGd = 'ALL', savedFrom = '', savedTo = '') {
+        const wrap = $('extraFilters'), gdWrap = $('gudangFilterWrap'), dtWrap = $('dateFilterWrap');
+        const dd = $('gudangDropdown'), fromEl = $('tglDari'), toEl = $('tglSampai');
+
+        if (S.gudangList.length) {
+            dd.innerHTML = `<option value="ALL">Semua Gudang (${S.gudangList.length})</option>` +
+                S.gudangList.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+            dd.value = (savedGd && S.gudangList.includes(savedGd)) ? savedGd : 'ALL';
+            gdWrap.classList.remove('hidden');
+        } else {
+            dd.innerHTML = '<option value="ALL">Semua Gudang</option>';
+            dd.value = 'ALL';
+            gdWrap.classList.add('hidden');
+        }
+
+        if (S.dateMinIso) {
+            fromEl.min = S.dateMinIso; fromEl.max = S.dateMaxIso;
+            toEl.min = S.dateMinIso; toEl.max = S.dateMaxIso;
+            fromEl.value = savedFrom || '';
+            toEl.value = savedTo || '';
+            dtWrap.classList.remove('hidden');
+        } else {
+            fromEl.removeAttribute('min'); fromEl.removeAttribute('max');
+            toEl.removeAttribute('min'); toEl.removeAttribute('max');
+            fromEl.value = ''; toEl.value = '';
+            dtWrap.classList.add('hidden');
+        }
+
+        wrap.classList.toggle('hidden', !S.gudangList.length && !S.dateMinIso);
+        syncExtraFilterCache();
+    }
+
     function matchRow(r, jtFilter, divSet, usePrefix = true) {
         if (jtFilter !== 'ALL' && r.jt !== jtFilter) return false;
         if (divSet && !divSet.has(r.dv || '')) return false;
         if (usePrefix && S.prefix && !r.nb.startsWith(S.prefix)) return false;
+        if (S.fltGd && S.fltGd !== 'ALL' && (r.gd || '') !== S.fltGd) return false;
+        if (Number.isFinite(S.fltFromTs) || Number.isFinite(S.fltToTs)) {
+            const ts = rowTsMap.has(r) ? rowTsMap.get(r) : dateTs(r.tg);
+            if (!Number.isFinite(ts)) return false;
+            if (Number.isFinite(S.fltFromTs) && ts < S.fltFromTs) return false;
+            if (Number.isFinite(S.fltToTs) && ts > S.fltToTs) return false;
+        }
         return true;
     }
 
@@ -692,6 +839,9 @@ tr.gtot{font-weight:700;background:#e8f4fd}
                 rows: S.rows, type: S.type, company: S.company, cols: S.cols,
                 jt: $('jnstranDropdown').value,
                 prefix: S.prefix,
+                gd: $('gudangDropdown').value,
+                dFrom: $('tglDari').value,
+                dTo: $('tglSampai').value,
                 divs: divs ? Array.from(divs) : null,
                 exported: Array.from(S.exported.entries())
             }));
@@ -729,6 +879,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             switchTab(S.type);
             syncJnstranOptions(S.type, d.jt || SRC[S.type].jt);
             renderDivisi(d.divs);
+            renderExtraFilters(d.gd || 'ALL', d.dFrom || '', d.dTo || '');
             refresh();
             status('success', 'Data sesi sebelumnya berhasil dimuat.');
         } catch (e) {
@@ -961,6 +1112,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
                 $('noBuktiInput').value = '';
                 buildIndexes();
                 renderDivisi();
+                renderExtraFilters('ALL', '', '');
                 refresh();
                 $('loadingSpinner').style.display = 'none';
                 status('success', `File ${cfg.label} sukses dibaca (${S.rows.length.toLocaleString('id-ID')} baris, Qty kolom ${S.cols.q}).`);
@@ -1029,6 +1181,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     }
 
     function refresh(skipSug = false) {
+        syncExtraFilterCache();
         const jt = $('jnstranDropdown').value;
         const divs = checkedDivs();
         const prefSet = new Set();
@@ -1193,6 +1346,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             return;
         }
 
+        syncExtraFilterCache();
         const jt = $('jnstranDropdown').value, divs = checkedDivs();
         let isRtr = false, total = 0, info = '', gd = '';
         const html = [];
@@ -1234,37 +1388,43 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         box.style.display = 'flex';
     }
 
-    // === MODAL DETAIL NOTA O(1) ===
-    function showDetail() {
-        const nb = $('noBuktiInput').value.trim().toUpperCase();
-        if (!nb) return alert('Silakan ketik atau pilih No Bukti terlebih dahulu.');
-        if (!S.rows.length) return alert('Silakan upload file terlebih dahulu.');
-        const jt = $('jnstranDropdown').value, divs = checkedDivs();
-        const rows = (S.byNb.get(nb) || []).filter(r => matchRow(r, jt, divs));
-        if (!rows.length) return alert('Data detail nota tidak ditemukan untuk No Bukti / filter aktif tersebut.');
+    // === MODAL DETAIL NOTA O(1) + EXCEL + PRINT 1 NOTA ===
+    function fmtDetailCell(val, type) {
+        if (val === null || val === undefined || val === '') return '';
+        if (type === 'rp') return rp(val);
+        if (type === 'int') return fmt(val);
+        return String(val);
+    }
 
+    function computeDetailData(rows, nb) {
         const mut = isMut();
-        $('wrapIncludePpn').classList.toggle('hidden', mut);
-        $('wrapShowHargaLsn').classList.toggle('hidden', mut);
-        $('detailModalNoBukti').textContent = nb;
+        const f = rows[0];
+        if (mut) {
+            const columns = [
+                { label: 'Kode Barang (J)', align: 'l', type: 'str', w: 16 },
+                { label: 'Nama Barang (K)', align: 'l', type: 'str', w: 34 },
+                { label: 'Qty Pcs (W)', align: 'r', type: 'int', w: 12 },
+                { label: 'Harga Sat (O)', align: 'r', type: 'rp', w: 16 },
+                { label: 'Jumlah Rp (V)', align: 'r', type: 'rp', w: 18, minW: 130 }
+            ];
+            let tq = 0, tj = 0;
+            const dataRows = rows.map(r => {
+                const q = r.q || 0; tq += q; tj += r.v;
+                return [r.kb, r.nm, q, r.o, r.v];
+            });
+            const summaryRows = [
+                { kind: 'gtot', id: 'detailModalGrandTotalRow', label: 'TOTAL KESELURUHAN:', span: 2, vals: [tq, null, tj] }
+            ];
+            const meta = [
+                { k: 'Tipe', v: SRC[S.type].label },
+                { k: 'Tanggal', v: f.tg || '-' },
+                { k: 'Mutasi', v: route(f) },
+                { k: 'Item', v: `${rows.length} Baris` }
+            ];
+            return { nb, mut: true, isRtr: false, incPpn: false, showLsn: false, tg: f.tg || '-', itemCount: rows.length, meta, columns, dataRows, summaryRows };
+        }
 
-        if (mut) renderDetailMutasi(rows);
-        else renderDetailSas(rows, nb);
-        modal('detailModal', true);
-    }
-
-    function renderDetailMutasi(rows) {
-        $('detailModalHeadRow').innerHTML = '<th>Kode Barang (J)</th><th>Nama Barang (K)</th><th class="r">Qty Pcs (W)</th><th class="r">Harga Sat (O)</th><th class="r" style="min-width:130px">Jumlah Rp (V)</th>';
-        let tq = 0, tj = 0;
-        const body = rows.map(r => {
-            const q = r.q || 0; tq += q; tj += r.v;
-            return `<tr><td>${esc(r.kb)}</td><td>${esc(r.nm)}</td><td class="r">${fmt(q)}</td><td class="r">${rp(r.o)}</td><td class="r">${rp(r.v)}</td></tr>`;
-        }).join('');
-        $('detailModalBody').innerHTML = body + `<tr class="tot"><td colspan="2" class="r">TOTAL KESELURUHAN:</td><td class="r">${fmt(tq)}</td><td></td><td class="r">${rp(tj)}</td></tr>`;
-        $('detailModalSubInfo').innerHTML = `<strong>Tipe:</strong> ${esc(SRC[S.type].label)} &nbsp;|&nbsp; <strong>Tanggal:</strong> ${esc(rows[0].tg)} &nbsp;|&nbsp; <strong>Mutasi:</strong> ${esc(route(rows[0]))}`;
-    }
-
-    function renderDetailSas(rows, nb) {
+        const isRtr = rows.some(r => r.jt === 'RTR');
         const kam = nb.startsWith('KAM') || nb.startsWith('KAR');
         const showLsn = $('chkShowHargaLsn').checked;
         const incPpn = $('chkIncludePpn').checked;
@@ -1275,15 +1435,26 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         DSC_META.forEach((meta, idx) => { if (rows.some(r => r.d && r.d[idx])) actDsc.push({ idx, meta, col: dscCols[idx] || meta[0] }); });
         const dTot = actDsc.map(() => 0);
 
-        $('detailModalHeadRow').innerHTML =
-            `<th>Kode Barang (${esc(c.kb)})</th><th>Nama Barang (${esc(c.nm)})</th>${kam ? `<th>No Batch (${esc(c.bx)})</th>` : ''}` +
-            `<th class="r">Qty Pcs (${esc(c.q)})</th><th class="r">Harga Std / PCS (${esc(c.ah)})</th>${showLsn ? `<th class="r">Harga Std / LSN (${esc(c.ao)})</th>` : ''}` +
-            actDsc.map(({ col, meta: [, , lbl, pctLbl, , wide] }) =>
-                `<th class="r" ${wide ? 'style="min-width:90px"' : ''}>${pctLbl ? `${pctLbl} (${esc(col)})` : `Dsc % (${esc(col)})`}</th><th class="r" ${wide ? 'style="min-width:120px"' : ''}>${lbl} (${esc(col)})</th>`
-            ).join('') + '<th class="r" style="min-width:130px">Jumlah</th>';
+        const columns = [
+            { label: `Kode Barang (${c.kb})`, align: 'l', type: 'str', w: 16 },
+            { label: `Nama Barang (${c.nm})`, align: 'l', type: 'str', w: 34 }
+        ];
+        if (kam) columns.push({ label: `No Batch (${c.bx})`, align: 'l', type: 'str', w: 12 });
+        columns.push(
+            { label: `Qty Pcs (${c.q})`, align: 'r', type: 'int', w: 11 },
+            { label: `Harga Std / PCS (${c.ah})`, align: 'r', type: 'rp', w: 17 }
+        );
+        if (showLsn) columns.push({ label: `Harga Std / LSN (${c.ao})`, align: 'r', type: 'rp', w: 17 });
+        actDsc.forEach(({ col, meta: [, , lbl, pctLbl, , wide] }) => {
+            columns.push(
+                { label: pctLbl ? `${pctLbl} (${col})` : `Dsc % (${col})`, align: 'r', type: 'pct', w: 11, minW: wide ? 90 : 0 },
+                { label: `${lbl} (${col})`, align: 'r', type: 'rp', w: 15, minW: wide ? 120 : 0 }
+            );
+        });
+        columns.push({ label: 'Jumlah', align: 'r', type: 'rp', w: 18, minW: 130 });
 
         let tq = 0, tj = 0, tp = 0, td4 = 0;
-        const body = rows.map(r => {
+        const dataRows = rows.map(r => {
             const sign = r.jt === 'RTR' ? -1 : 1;
             const qRaw = r.q || 0, qAbs = Math.abs(qRaw);
             const bonus = !!r.b;
@@ -1292,8 +1463,13 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             const ppn = bonus ? 0 : sign * Math.abs(r.be || 0);
             const d4 = bonus ? 0 : sign * Math.abs(r.bc || 0);
 
+            const rec = [r.kb, r.nm];
+            if (kam) rec.push(r.bx || '');
+            rec.push(qRaw, sign * hrg);
+            if (showLsn) rec.push(sign * ao);
+
             let rowDsc = 0, base = ao;
-            const dHtml = actDsc.map(({ idx, meta }, i) => {
+            actDsc.forEach(({ idx, meta }, i) => {
                 const vAbs = bonus ? 0 : Math.abs((r.d && r.d[idx]) || 0);
                 const vSgn = sign * vAbs;
                 dTot[i] += vSgn;
@@ -1305,29 +1481,227 @@ tr.gtot{font-weight:700;background:#e8f4fd}
                     pct = rnd % 1 === 0 ? String(rnd) : rnd.toFixed(2).replace('.', ',');
                 }
                 base = Math.max(0, base - vAbs);
-                return `<td class="r">${pct}%</td><td class="r">${rp(vSgn)}</td>`;
-            }).join('');
+                rec.push(pct + '%', vSgn);
+            });
 
             const jum = sign * ((qAbs * hrg) - rowDsc);
             tq += qRaw; tj += jum; tp += ppn; td4 += d4;
-            return `<tr>
-                <td>${esc(r.kb)}</td><td>${esc(r.nm)}</td>${kam ? `<td>${esc(r.bx || '')}</td>` : ''}
-                <td class="r">${fmt(qRaw)}</td><td class="r">${rp(sign * hrg)}</td>${showLsn ? `<td class="r">${rp(sign * ao)}</td>` : ''}
-                ${dHtml}<td class="r">${rp(jum)}</td>
-            </tr>`;
-        }).join('');
+            rec.push(jum);
+            return rec;
+        });
 
         const bSpan = kam ? 3 : 2;
         const sSpan = bSpan + (showLsn ? 3 : 2) + actDsc.length * 2;
         const ppnEnd = incPpn ? 0 : tp;
-        $('detailModalBody').innerHTML = body +
-            `<tr class="tot"><td colspan="${bSpan}" class="r">TOTAL KESELURUHAN:</td><td class="r">${fmt(tq)}</td><td></td>${showLsn ? '<td></td>' : ''}${dTot.map(v => `<td></td><td class="r">${rp(v)}</td>`).join('')}<td class="r">${rp(tj)}</td></tr>` +
-            (!incPpn ? `<tr class="tot"><td colspan="${sSpan}" class="r">PPN 11% (Kolom ${esc(c.be)}):</td><td class="r">${rp(ppnEnd)}</td></tr>` : '') +
-            `<tr class="tot"><td colspan="${sSpan}" class="r">Disc4 (${esc(c.bc)}):</td><td class="r">${rp(td4)}</td></tr>` +
-            `<tr class="gtot" id="detailModalGrandTotalRow"><td colspan="${sSpan}" class="r">GRAND TOTAL:</td><td class="r">${rp(tj + ppnEnd - td4)}</td></tr>`;
+        const totVals = [tq, null];
+        if (showLsn) totVals.push(null);
+        dTot.forEach(v => totVals.push(null, v));
+        totVals.push(tj);
 
-        const f = rows[0];
-        $('detailModalSubInfo').innerHTML = `<strong>Tanggal:</strong> ${esc(f.tg)} &nbsp;|&nbsp; <strong>Kode Gudang:</strong> ${esc(f.gd || '')} &nbsp;|&nbsp; <strong>Customer:</strong> ${esc(f.kc)} - ${esc(f.nc)} &nbsp;|&nbsp; <strong>Divisi:</strong> ${esc(f.dv || '')}`;
+        const summaryRows = [
+            { kind: 'tot', label: 'TOTAL KESELURUHAN:', span: bSpan, vals: totVals }
+        ];
+        if (!incPpn) summaryRows.push({ kind: 'tot', label: `PPN 11% (Kolom ${c.be}):`, span: sSpan, vals: [ppnEnd] });
+        summaryRows.push(
+            { kind: 'tot', label: `Disc4 (${c.bc}):`, span: sSpan, vals: [td4] },
+            { kind: 'gtot', id: 'detailModalGrandTotalRow', label: 'GRAND TOTAL:', span: sSpan, vals: [tj + ppnEnd - td4] }
+        );
+
+        const meta = [
+            { k: 'Tanggal', v: f.tg || '-' },
+            { k: 'Gudang', v: f.gd || '-' },
+            { k: 'Customer', v: `${f.kc}${f.nc ? ' - ' + f.nc : ''}` },
+            { k: 'Divisi', v: f.dv || '-' }
+        ];
+        if (f.bw) meta.push({ k: isRtr ? 'Nota Asli' : 'No Invoice', v: f.bw, rtr: isRtr });
+        meta.push({ k: 'Item', v: `${rows.length} Baris` });
+
+        return { nb, mut: false, isRtr, incPpn, showLsn, tg: f.tg || '-', itemCount: rows.length, meta, columns, dataRows, summaryRows };
+    }
+
+    function showDetail() {
+        const nb = $('noBuktiInput').value.trim().toUpperCase();
+        if (!nb) return alert('Silakan ketik atau pilih No Bukti terlebih dahulu.');
+        if (!S.rows.length) return alert('Silakan upload file terlebih dahulu.');
+        syncExtraFilterCache();
+        const jt = $('jnstranDropdown').value, divs = checkedDivs();
+        const rows = (S.byNb.get(nb) || []).filter(r => matchRow(r, jt, divs));
+        if (!rows.length) return alert('Data detail nota tidak ditemukan untuk No Bukti / filter aktif tersebut.');
+
+        const d = computeDetailData(rows, nb);
+        S.lastDetail = d;
+
+        $('wrapIncludePpn').classList.toggle('hidden', d.mut);
+        $('wrapShowHargaLsn').classList.toggle('hidden', d.mut);
+        const nbEl = $('detailModalNoBukti');
+        nbEl.textContent = d.nb;
+        nbEl.classList.toggle('rtr', d.isRtr);
+        const ico = $('detailModalIcon');
+        if (ico) ico.classList.toggle('rtr', d.isRtr);
+        const sub = $('detailModalSubtitle');
+        if (sub) {
+            sub.textContent = d.mut
+                ? `${SRC[S.type].label} (${d.itemCount} barang)`
+                : `${d.isRtr ? 'Nota Retur Penjualan' : 'Nota Penjualan'}${S.company ? ' - ' + S.company : ''} (${d.incPpn ? 'Include PPN' : 'PPN 11% Terpisah'})`;
+        }
+
+        $('detailModalSubInfo').innerHTML = d.meta
+            .map(m => `<span class="dt-chip${m.rtr ? ' rtr' : ''}"><b>${esc(m.k)}:</b> ${esc(m.v)}</span>`)
+            .join('');
+
+        $('detailModalHeadRow').innerHTML = d.columns.map(col =>
+            `<th${col.align === 'r' ? ' class="r"' : ''}${col.minW ? ` style="min-width:${col.minW}px"` : ''}>${esc(col.label)}</th>`
+        ).join('');
+
+        const bodyHtml = d.dataRows.map(rec =>
+            '<tr>' + rec.map((v, i) => {
+                const col = d.columns[i];
+                return `<td${col.align === 'r' ? ' class="r"' : ''}>${esc(fmtDetailCell(v, col.type))}</td>`;
+            }).join('') + '</tr>'
+        ).join('');
+
+        const footHtml = d.summaryRows.map(sr => {
+            const cells = sr.vals.map((v, i) => {
+                const col = d.columns[sr.span + i];
+                return `<td${col && col.align === 'r' ? ' class="r"' : ''}>${esc(col ? fmtDetailCell(v, col.type) : '')}</td>`;
+            }).join('');
+            return `<tr class="${sr.kind}"${sr.id ? ` id="${sr.id}"` : ''}><td colspan="${sr.span}" class="r">${esc(sr.label)}</td>${cells}</tr>`;
+        }).join('');
+
+        $('detailModalBody').innerHTML = bodyHtml + footHtml;
+        modal('detailModal', true);
+    }
+
+    function exportDetailNota() {
+        const d = S.lastDetail;
+        if (!d) return alert('Buka Detail Nota terlebih dahulu.');
+        if (typeof XLSX === 'undefined') return status('error', 'Library Excel masih dimuat, silakan coba lagi sebentar.');
+        try {
+            const coTag = S.company ? '_' + S.company : '';
+            const title = `DETAIL NOTA ${d.nb}${S.company ? ' (' + S.company + ')' : ''}`;
+            const metaLine = d.meta.map(m => `${m.k}: ${m.v}`).join(' | ');
+            const infoLine = `Dicetak: ${nowDateTime()}${!d.mut ? ' | Mode: ' + (d.incPpn ? 'Include PPN' : 'PPN 11% Terpisah') : ''}`;
+            const colCount = d.columns.length;
+            const aoa = [[title], [metaLine], [infoLine], [], d.columns.map(c => c.label)];
+            d.dataRows.forEach(rec => aoa.push(rec.slice()));
+
+            const merges = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } },
+                { s: { r: 2, c: 0 }, e: { r: 2, c: colCount - 1 } }
+            ];
+            const sumRowStart = aoa.length;
+            d.summaryRows.forEach((sr, idx) => {
+                const rowArr = new Array(colCount).fill('');
+                rowArr[0] = sr.label;
+                sr.vals.forEach((v, i) => { if (v !== null && v !== undefined) rowArr[sr.span + i] = v; });
+                const rIdx = sumRowStart + idx;
+                if (sr.span > 1) merges.push({ s: { r: rIdx, c: 0 }, e: { r: rIdx, c: sr.span - 1 } });
+                aoa.push(rowArr);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!merges'] = merges;
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = 0; R <= range.e.r; R++) {
+                const isHdr = R === 4;
+                const isSum = R >= sumRowStart;
+                const srMeta = isSum ? d.summaryRows[R - sumRowStart] : null;
+                for (let C = 0; C <= range.e.c; C++) {
+                    const addr = XLSX.utils.encode_cell({ r: R, c: C });
+                    if (!ws[addr] && R >= 4) ws[addr] = { t: 's', v: '' };
+                    const cell = ws[addr];
+                    if (!cell) continue;
+                    const col = d.columns[C];
+                    cell.s = { font: { name: 'Calibri', sz: R === 0 ? 15 : (R <= 2 ? 10 : 11), bold: R === 0 || isHdr || isSum } };
+                    if (R >= 4) {
+                        cell.s.border = BORDER;
+                        if (isHdr) {
+                            cell.s.fill = { fgColor: { rgb: d.isRtr ? 'FEE2E2' : 'D9E1F2' } };
+                            cell.s.alignment = { horizontal: 'center', vertical: 'center' };
+                        } else if (isSum) {
+                            cell.s.fill = { fgColor: { rgb: srMeta && srMeta.kind === 'gtot' ? 'E8F4FD' : 'F3F4F6' } };
+                            if (C === 0) cell.s.alignment = { horizontal: 'right', vertical: 'center' };
+                        }
+                        if (!isHdr && col && typeof cell.v === 'number') {
+                            cell.z = col.type === 'int' ? '#,##0' : '#,##0.00';
+                        }
+                    }
+                }
+            }
+            ws['!cols'] = d.columns.map(c => ({ wch: c.w || 14 }));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'DetailNota');
+            const name = `DETAIL${coTag}_${d.nb.replace(/[^a-zA-Z0-9]/g, '_')}_${todayStamp()}.xlsx`;
+            XLSX.writeFile(wb, name);
+            status('success', `Sukses! Detail Nota ${d.nb} diunduh ke ${name}.`);
+        } catch (err) {
+            console.error(err);
+            status('error', 'Gagal mengunduh Excel Detail Nota.');
+        }
+    }
+
+    function buildPrintDetailArea(d) {
+        const coName = COMPANY_NAMES[S.company] ? `${COMPANY_NAMES[S.company].toUpperCase()} (${S.company})` : (S.company ? `PERUSAHAAN: ${S.company}` : '');
+        const rptTitle = d.mut
+            ? `DETAIL NOTA ${SRC[S.type].label.toUpperCase()}`
+            : (d.isRtr ? 'DETAIL NOTA RETUR PENJUALAN' : 'DETAIL NOTA PENJUALAN');
+        const subParts = d.meta.filter(m => m.k !== 'Tanggal' && m.k !== 'Item').map(m => `${m.k} : ${m.v}`);
+        if (!d.mut) subParts.push(`PPN : ${d.incPpn ? 'Include PPN' : 'PPN 11% Terpisah'}`);
+
+        const headHtml = '<tr>' + d.columns.map(c => `<th>${esc(c.label)}</th>`).join('') + '</tr>';
+        const rowsHtml = d.dataRows.map(rec =>
+            '<tr>' + rec.map((v, i) => {
+                const col = d.columns[i];
+                const cls = col.align === 'r' ? ' class="num"' : (i === 0 ? ' class="nw"' : '');
+                return `<td${cls}>${esc(fmtDetailCell(v, col.type))}</td>`;
+            }).join('') + '</tr>'
+        ).join('');
+        const footHtml = d.summaryRows.map(sr => {
+            const cls = sr.kind === 'gtot' ? 'cr-tot' : 'cr-subtot';
+            const cells = sr.vals.map((v, i) => {
+                const col = d.columns[sr.span + i];
+                return `<td${col && col.align === 'r' ? ' class="num"' : ''}>${esc(col ? fmtDetailCell(v, col.type) : '')}</td>`;
+            }).join('');
+            return `<tr class="${cls}"><td colspan="${sr.span}" class="r">${esc(sr.label)}</td>${cells}</tr>`;
+        }).join('');
+
+        $('printArea').innerHTML =
+            `<div class="cr-head">` +
+                `<div>` +
+                    (coName ? `<div class="cr-co">${esc(coName)}</div>` : '') +
+                    `<div class="cr-title">${esc(rptTitle)}</div>` +
+                    `<div class="cr-sub">${esc(subParts.join('  |  '))}</div>` +
+                `</div>` +
+                `<table class="cr-meta">` +
+                    `<tr><td class="k">No. Bukti :</td><td class="v">${esc(d.nb)}</td></tr>` +
+                    `<tr><td class="k">Tanggal :</td><td class="v">${esc(d.tg)}</td></tr>` +
+                    `<tr><td class="k">Tgl Cetak :</td><td class="v">${esc(nowDateTime())}</td></tr>` +
+                    `<tr><td class="k">Jml Item :</td><td class="v">${d.itemCount} Baris</td></tr>` +
+                `</table>` +
+            `</div>` +
+            `<table class="cr-tbl"><thead>${headHtml}</thead><tbody>${rowsHtml}${footHtml}</tbody></table>` +
+            `<div class="cr-sign">` +
+                `<div class="cr-sign-box">Dibuat Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+                `<div class="cr-sign-box">Diperiksa Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+                `<div class="cr-sign-box">Disetujui Oleh,<div class="cr-sign-line">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</div></div>` +
+            `</div>`;
+    }
+
+    function printDetailNota() {
+        const d = S.lastDetail;
+        if (!d) return alert('Buka Detail Nota terlebih dahulu.');
+        try {
+            S.printMode = 'detail';
+            buildPrintDetailArea(d);
+            status('success', `Menyiapkan cetak Detail Nota ${d.nb}...`);
+            window.print();
+        } catch (err) {
+            S.printMode = 'rekap';
+            console.error(err);
+            status('error', 'Gagal menyiapkan cetak Detail Nota.');
+        }
     }
 
     // === BUNGKUS ULANG .XLS (BIFF8) KE CONTAINER MS-CFB STANDAR (BEBAS BUG MINISTREAM .NET/MASERP) ===
@@ -1406,6 +1780,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         if (!S.rows.length) return alert('Silakan pilih file terlebih dahulu.');
         const nb = $('noBuktiInput').value.trim().toUpperCase();
         if (nb && S.exported.has(nb) && !confirm(`Nota ${nb} sudah pernah di-export di sesi ini. Tetap download ulang?`)) return;
+        syncExtraFilterCache();
         const jt = $('jnstranDropdown').value, divs = checkedDivs();
         const source = nb ? (S.byNb.get(nb) || []) : S.rows;
 
@@ -1451,8 +1826,9 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'ImportItem');
             const coTag = S.company ? '_' + S.company : '';
+            const gdTag = (!nb && S.fltGd && S.fltGd !== 'ALL') ? '_' + S.fltGd.replace(/[^a-zA-Z0-9]/g, '') : '';
             const ext = $('formatDropdown').value;
-            const name = `ImportItem${coTag}_${nb ? nb.replace(/[^a-zA-Z0-9]/g, '_') : 'ALL' + (S.prefix ? '_' + S.prefix : '')}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.${ext}`;
+            const name = `ImportItem${coTag}_${nb ? nb.replace(/[^a-zA-Z0-9]/g, '_') : 'ALL' + (S.prefix ? '_' + S.prefix : '') + gdTag}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.${ext}`;
             if (ext === 'xls') downloadBytes(buildStandardCfbXls(wb), name, 'application/vnd.ms-excel');
             else XLSX.writeFile(wb, name);
             const ts = nowDateTime();
@@ -1468,6 +1844,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 
     // === DATA REKAP BERSAMA (EXCEL & PRINT) ===
     function collectRekapData() {
+        syncExtraFilterCache();
         const jt = $('jnstranDropdown').value, divs = checkedDivs();
         const rekap = [];
         S.byNb.forEach(bucket => {
@@ -1534,7 +1911,8 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
             const coTag = S.company ? '_' + S.company : '';
-            const name = `${cfg.prefix}${coTag}${S.prefix ? '_' + S.prefix : ''}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.xlsx`;
+            const gdTag = (S.fltGd && S.fltGd !== 'ALL') ? '_' + S.fltGd.replace(/[^a-zA-Z0-9]/g, '') : '';
+            const name = `${cfg.prefix}${coTag}${S.prefix ? '_' + S.prefix : ''}${gdTag}${jt !== 'ALL' ? '_' + jt : ''}_${todayStamp()}.xlsx`;
             XLSX.writeFile(wb, name);
             status('success', `Sukses! Rekap ${rekap.length} baris unik diunduh ke ${name}.`);
         } catch (err) {
@@ -1581,6 +1959,9 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         const filterParts = [`Periode : ${per}`];
         if (jt !== 'ALL') filterParts.push(`Jenis : ${jt}`);
         if (S.prefix) filterParts.push(`Prefix : ${S.prefix}`);
+        if (S.fltGd && S.fltGd !== 'ALL') filterParts.push(`Gudang : ${S.fltGd}`);
+        const dFrom = $('tglDari').value, dTo = $('tglSampai').value;
+        if (dFrom || dTo) filterParts.push(`Filter Tgl : ${dFrom || '...'} s/d ${dTo || '...'}`);
         const divs = checkedDivs();
         if (divs && S.divList.length && divs.size < S.divList.length) filterParts.push(`Divisi : ${Array.from(divs).join(', ')}`);
 
@@ -1608,6 +1989,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     function printRekap() {
         if (!S.rows.length) return alert('Silakan pilih dan upload file terlebih dahulu.');
         try {
+            S.printMode = 'rekap';
             const count = buildPrintRekapArea();
             if (!count) return status('error', 'Gagal mencetak! Data tidak ditemukan untuk filter tersebut.');
             status('success', `Menyiapkan cetak Rekap (${count} nota)...`);
@@ -1705,12 +2087,19 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     function resetAll() {
         if (!confirm('Reset semua data? Semua file dihapus dan kunci tab dibuka.')) return;
         sessionStorage.removeItem(STORE_KEY);
-        S.rows = []; S.byNb = new Map(); S.divList = []; S.uniqueNb = []; S.nbIdx = new Map(); S.exported.clear(); S.prefix = ''; S.returCoretan = [];
+        S.rows = []; S.byNb = new Map(); S.divList = []; S.gudangList = []; S.dateMinIso = ''; S.dateMaxIso = '';
+        S.fltGd = 'ALL'; S.fltFromTs = NaN; S.fltToTs = NaN;
+        S.uniqueNb = []; S.nbIdx = new Map(); S.exported.clear(); S.prefix = ''; S.returCoretan = [];
+        S.lastDetail = null; S.printMode = 'rekap';
         S.cols = { ...DEFAULT_SAS_COLS };
         S.focus = -1; S.type = 'sas'; S.company = '';
         $('mainTitle').innerHTML = 'Konverter SAS &rarr; Import Item';
         $('chkIncludePpn').checked = false; $('chkShowHargaLsn').checked = false;
         $('jnstranDropdown').value = 'ALL'; $('noBuktiInput').value = '';
+        $('gudangDropdown').innerHTML = '<option value="ALL">Semua Gudang</option>'; $('gudangDropdown').value = 'ALL';
+        $('tglDari').value = ''; $('tglSampai').value = '';
+        $('extraFilters').classList.add('hidden'); $('gudangFilterWrap').classList.add('hidden');
+        $('dateFilterWrap').classList.add('hidden'); $('btnClearDate').classList.add('hidden');
         $('summaryBox').style.display = 'none'; $('previewBox').style.display = 'none';
         $('btnOpenReturCoretan').classList.add('hidden');
         $('summaryGrid').classList.remove('hidden'); $('summaryTop').classList.remove('collapsed'); $('btnToggleSummary').innerHTML = '&#8722; Lipat';
@@ -1730,6 +2119,15 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     Object.entries(SRC).forEach(([t, c]) => $(c.input).addEventListener('change', e => handleUpload(t, e.target)));
     $('jnstranDropdown').addEventListener('change', () => { refresh(); saveState(); });
+    $('gudangDropdown').addEventListener('change', () => { refresh(); saveState(); });
+    $('tglDari').addEventListener('change', () => { refresh(); saveState(); });
+    $('tglSampai').addEventListener('change', () => { refresh(); saveState(); });
+    $('btnClearDate').addEventListener('click', () => {
+        $('tglDari').value = '';
+        $('tglSampai').value = '';
+        refresh();
+        saveState();
+    });
     $('summaryBox').addEventListener('click', e => {
         if (e.target.closest('#btnOpenReturCoretan')) { checkReturCoretan(); return; }
         if (e.target.closest('#btnToggleSummary')) {
@@ -1763,6 +2161,8 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         focusNoBuktiQuiet();
     });
     $('btnDetailNota').addEventListener('click', showDetail);
+    $('btnExportDetailExcel').addEventListener('click', exportDetailNota);
+    $('btnPrintDetail').addEventListener('click', printDetailNota);
     $('chkIncludePpn').addEventListener('change', showDetail);
     $('chkShowHargaLsn').addEventListener('change', showDetail);
     $('btnProcessFile').addEventListener('click', exportImportItem);
@@ -1784,6 +2184,19 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         modal('returCoretanModal', false);
         if ($('jnstranDropdown').value === 'ISJ') $('jnstranDropdown').value = 'ALL';
         if (S.prefix && !nb.startsWith(S.prefix)) S.prefix = '';
+        const bucket = S.byNb.get(nb) || [];
+        const first = bucket[0];
+        if (first) {
+            if ($('gudangDropdown').value !== 'ALL' && (first.gd || '') !== $('gudangDropdown').value) $('gudangDropdown').value = 'ALL';
+            const fVal = $('tglDari').value, tVal = $('tglSampai').value;
+            if (fVal || tVal) {
+                const ts = rowTsMap.has(first) ? rowTsMap.get(first) : dateTs(first.tg);
+                const fTs = fVal ? dateTs(fVal) : NaN, tTs = tVal ? dateTs(tVal) : NaN;
+                if (!Number.isFinite(ts) || (Number.isFinite(fTs) && ts < fTs) || (Number.isFinite(tTs) && ts > tTs)) {
+                    $('tglDari').value = ''; $('tglSampai').value = '';
+                }
+            }
+        }
         $('noBuktiInput').value = nb;
         refresh(true);
         focusNoBuktiQuiet();
@@ -1813,6 +2226,12 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             }
             return;
         }
+        if (e.altKey && !e.ctrlKey && !e.metaKey && String(e.key || '').toLowerCase() === 'd') {
+            if ($('returCoretanModal').style.display === 'flex') return;
+            if ($('detailModal').style.display === 'flex') { e.preventDefault(); modal('detailModal', false); }
+            else if (S.rows.length && $('noBuktiInput').value.trim()) { e.preventDefault(); showDetail(); }
+            return;
+        }
         if (e.key === 'Escape') { modal('detailModal', false); modal('returCoretanModal', false); }
         else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : '';
@@ -1825,9 +2244,15 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         }
     });
     window.addEventListener('beforeprint', () => {
+        if (S.printMode === 'detail') return;
+        if ($('detailModal').style.display === 'flex' && S.lastDetail) {
+            buildPrintDetailArea(S.lastDetail);
+            return;
+        }
         if (!S.rows.length) $('printArea').innerHTML = '<div class="cr-title">Belum ada data rekap untuk dicetak.</div><div class="cr-sub">Silakan upload file SAS / Transfer terlebih dahulu.</div>';
         else if (!buildPrintRekapArea()) $('printArea').innerHTML = '<div class="cr-title">Tidak ada data rekap yang cocok dengan filter aktif.</div>';
     });
+    window.addEventListener('afterprint', () => { S.printMode = 'rekap'; });
     window.addEventListener('load', loadState);
 })();
 </script>
