@@ -155,6 +155,22 @@ button{color:#fff;border:0;padding:12px 18px;font-size:15px;border-radius:4px;cu
 .chip.active .cn{background:rgba(255,255,255,.24);color:#fff}
 .chip.r.active{background:#dc2626;border-color:#dc2626;color:#fff}
 .chip.r.active .cn{background:rgba(255,255,255,.24);color:#fff}
+.kpi-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:-6px 0 16px;text-align:left}
+.kpi-bar.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi-card{background:#fff;border:1px solid #bfdbfe;border-left:3.5px solid #2563eb;border-radius:7px;padding:9px 11px;min-width:0}
+.kpi-card.rtr{background:#fffafa;border-color:#fecaca;border-left-color:#dc2626}
+.kpi-card.net{background:#f7fef9;border-color:#bbf7d0;border-left-color:#16a34a}
+.kpi-card.net.neg{background:#fffafa;border-color:#fecaca;border-left-color:#dc2626}
+.kpi-card.qty{background:#f8fafc;border-color:#cbd5e1;border-left-color:#475569}
+.kpi-lbl{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.3px;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.kpi-tag{font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;background:#dbeafe;color:#1d4ed8;text-transform:none;letter-spacing:0}
+.kpi-val{font-size:14.5px;font-weight:800;color:#0f172a;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-card.isj .kpi-val{color:#1d4ed8}
+.kpi-card.rtr .kpi-val{color:#b91c1c}
+.kpi-card.net .kpi-val{color:#15803d}
+.kpi-card.net.neg .kpi-val{color:#b91c1c}
+.kpi-sub{font-size:11px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+@media (max-width:680px){.kpi-bar,.kpi-bar.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .preview{background:#f9fafb;border:1px solid #e5e7eb;padding:14px;border-radius:6px;text-align:left;font-size:13px;margin-top:18px;display:none;flex-direction:column}
 .scroll{max-height:260px;overflow:auto;margin:8px 0;border:1px solid #e5e7eb;background:#fff}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -222,7 +238,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
 <body>
 
 <div class="container">
-    <div class="version" id="appVersion">v2.4.0 (Offline)</div>
+    <div class="version" id="appVersion">v2.5.0 (Offline)</div>
     <h2 id="mainTitle">Konverter SAS &rarr; Import Item</h2>
     <p>Upload file <strong>SAS / Transfer</strong> lalu masukkan <strong>No Bukti</strong> untuk mengambil barang khusus nota tersebut.</p>
 
@@ -250,6 +266,8 @@ tr.gtot{font-weight:700;background:#e8f4fd}
             </div>
             <div id="summaryGrid" class="grp-block"></div>
         </div>
+
+        <div id="kpiBar" class="kpi-bar hidden"></div>
 
         <div class="form-group">
             <label for="jnstranDropdown">Filter Jenis Transaksi (jnstran):</label>
@@ -502,6 +520,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         company: '',
         pendingCompany: 'API',
         returCoretan: [],
+        kpi: null,
         lastDetail: null,
         printMode: 'rekap'
     };
@@ -512,6 +531,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     const fmt = (n, d = 0) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
     const rp = (n) => 'Rp ' + fmt(n, 2);
+    const rpInt = (n) => (Number(n || 0) < 0 ? '-Rp ' : 'Rp ') + fmt(Math.abs(Number(n || 0)), 0);
 
     function num(v) {
         if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
@@ -1180,6 +1200,70 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         $('summaryBox').style.display = hasAny ? 'block' : 'none';
     }
 
+    function renderKpiBar(kpi) {
+        const bar = $('kpiBar');
+        if (!bar) return;
+        if (!S.rows.length) {
+            bar.innerHTML = '';
+            bar.classList.add('hidden');
+            return;
+        }
+        const prefBadge = S.prefix ? `<span class="kpi-tag">${esc(S.prefix)}</span>` : '';
+        if (isMut()) {
+            bar.classList.add('cols-3');
+            const valTxt = rpInt(kpi.isjVal);
+            const qtyTxt = `${fmt(kpi.isjQty)} Pcs`;
+            bar.innerHTML =
+                `<div class="kpi-card isj">` +
+                    `<div class="kpi-lbl"><span>Nilai Mutasi</span>${prefBadge}</div>` +
+                    `<div class="kpi-val" title="${esc(valTxt)}">${esc(valTxt)}</div>` +
+                    `<div class="kpi-sub">${fmt(kpi.totalNota)} nota mutasi</div>` +
+                `</div>` +
+                `<div class="kpi-card net">` +
+                    `<div class="kpi-lbl"><span>Total Baris Item</span></div>` +
+                    `<div class="kpi-val">${fmt(kpi.itemCount)} Baris</div>` +
+                    `<div class="kpi-sub">${esc(SRC[S.type].label)}</div>` +
+                `</div>` +
+                `<div class="kpi-card qty">` +
+                    `<div class="kpi-lbl"><span>Total Qty (Pcs)</span></div>` +
+                    `<div class="kpi-val" title="${esc(qtyTxt)}">${esc(qtyTxt)}</div>` +
+                    `<div class="kpi-sub">Sesuai filter aktif</div>` +
+                `</div>`;
+        } else {
+            bar.classList.remove('cols-3');
+            const jualTxt = rpInt(kpi.isjVal);
+            const rtrTxt = rpInt(kpi.rtrVal);
+            const netTxt = rpInt(kpi.netVal);
+            const qtyMain = (kpi.isjCount === 0 && kpi.rtrCount > 0) ? kpi.rtrQty : kpi.netQty;
+            const qtyTxt = `${fmt(qtyMain)} Pcs`;
+            const qtySub = (kpi.isjCount > 0 && kpi.rtrCount > 0)
+                ? `Jual ${fmt(kpi.isjQty)} - Retur ${fmt(kpi.rtrQty)}`
+                : `${fmt(kpi.itemCount)} baris item`;
+            bar.innerHTML =
+                `<div class="kpi-card isj">` +
+                    `<div class="kpi-lbl"><span>Penjualan</span>${prefBadge}</div>` +
+                    `<div class="kpi-val" title="${esc(jualTxt)}">${esc(jualTxt)}</div>` +
+                    `<div class="kpi-sub">${fmt(kpi.isjCount)} nota (${fmt(kpi.isjQty)} Pcs)</div>` +
+                `</div>` +
+                `<div class="kpi-card rtr">` +
+                    `<div class="kpi-lbl"><span>Retur</span></div>` +
+                    `<div class="kpi-val" title="${esc(rtrTxt)}">${esc(rtrTxt)}</div>` +
+                    `<div class="kpi-sub">${fmt(kpi.rtrCount)} nota (${fmt(kpi.rtrQty)} Pcs)</div>` +
+                `</div>` +
+                `<div class="kpi-card net${kpi.netVal < 0 ? ' neg' : ''}">` +
+                    `<div class="kpi-lbl"><span>Netto</span></div>` +
+                    `<div class="kpi-val" title="${esc(netTxt)}">${esc(netTxt)}</div>` +
+                    `<div class="kpi-sub">Total ${fmt(kpi.totalNota)} nota</div>` +
+                `</div>` +
+                `<div class="kpi-card qty">` +
+                    `<div class="kpi-lbl"><span>Total Qty</span></div>` +
+                    `<div class="kpi-val" title="${esc(qtyTxt)}">${esc(qtyTxt)}</div>` +
+                    `<div class="kpi-sub" title="${esc(qtySub)}">${esc(qtySub)}</div>` +
+                `</div>`;
+        }
+        bar.classList.remove('hidden');
+    }
+
     function refresh(skipSug = false) {
         syncExtraFilterCache();
         const jt = $('jnstranDropdown').value;
@@ -1187,11 +1271,13 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         const prefSet = new Set();
         const prefGroups = { isj: {}, rtr: {} };
         const allMatching = [];
+        const matchedMap = new Map();
 
         S.byNb.forEach((bucket, nb) => {
             const matched = bucket.filter(r => matchRow(r, jt, divs, false));
             if (!matched.length) return;
             allMatching.push(nb);
+            matchedMap.set(nb, matched);
             if (nb.length >= 3) {
                 const p = nb.slice(0, 3);
                 prefSet.add(p);
@@ -1204,10 +1290,41 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         if (S.prefix && !prefSet.has(S.prefix)) S.prefix = '';
         const list = S.prefix ? allMatching.filter(nb => nb.startsWith(S.prefix)) : allMatching;
 
+        const kpi = { isjCount: 0, isjVal: 0, isjQty: 0, rtrCount: 0, rtrVal: 0, rtrQty: 0, netVal: 0, netQty: 0, itemCount: 0, totalNota: list.length };
+        const mut = isMut();
+        for (let i = 0; i < list.length; i++) {
+            const matched = matchedMap.get(list[i]) || [];
+            if (!matched.length) continue;
+            const isRtr = !mut && matched.some(r => r.jt === 'RTR');
+            let jm = matched[0].jm || 0;
+            let qSum = 0;
+            for (let j = 0; j < matched.length; j++) {
+                const r = matched[j];
+                if (r.jm) jm = r.jm;
+                if (r.kb && r.q !== null) {
+                    kpi.itemCount++;
+                    qSum += Math.abs(r.q);
+                }
+            }
+            if (isRtr) {
+                kpi.rtrCount++;
+                kpi.rtrVal += Math.abs(jm);
+                kpi.rtrQty += qSum;
+            } else {
+                kpi.isjCount++;
+                kpi.isjVal += jm;
+                kpi.isjQty += qSum;
+            }
+        }
+        kpi.netVal = kpi.isjVal - kpi.rtrVal;
+        kpi.netQty = kpi.isjQty - kpi.rtrQty;
+        S.kpi = kpi;
+
         S.uniqueNb = list;
         S.nbIdx = new Map();
         list.forEach((nb, i) => S.nbIdx.set(nb, i));
         renderSummaryUi(prefGroups, allMatching.length);
+        renderKpiBar(kpi);
         if (skipSug) renderPreview();
         else onNoBuktiInput();
     }
@@ -2090,7 +2207,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         S.rows = []; S.byNb = new Map(); S.divList = []; S.gudangList = []; S.dateMinIso = ''; S.dateMaxIso = '';
         S.fltGd = 'ALL'; S.fltFromTs = NaN; S.fltToTs = NaN;
         S.uniqueNb = []; S.nbIdx = new Map(); S.exported.clear(); S.prefix = ''; S.returCoretan = [];
-        S.lastDetail = null; S.printMode = 'rekap';
+        S.kpi = null; S.lastDetail = null; S.printMode = 'rekap';
         S.cols = { ...DEFAULT_SAS_COLS };
         S.focus = -1; S.type = 'sas'; S.company = '';
         $('mainTitle').innerHTML = 'Konverter SAS &rarr; Import Item';
@@ -2101,6 +2218,7 @@ tr.gtot{font-weight:700;background:#e8f4fd}
         $('extraFilters').classList.add('hidden'); $('gudangFilterWrap').classList.add('hidden');
         $('dateFilterWrap').classList.add('hidden'); $('btnClearDate').classList.add('hidden');
         $('summaryBox').style.display = 'none'; $('previewBox').style.display = 'none';
+        $('kpiBar').innerHTML = ''; $('kpiBar').classList.add('hidden');
         $('btnOpenReturCoretan').classList.add('hidden');
         $('summaryGrid').classList.remove('hidden'); $('summaryTop').classList.remove('collapsed'); $('btnToggleSummary').innerHTML = '&#8722; Lipat';
         $('lblExportedBadge').classList.add('hidden');
